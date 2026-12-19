@@ -1,0 +1,6 @@
+@Renovation.Publisher_HostAddress = http://localhost:5139
+
+GET {{Renovation.Publisher_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

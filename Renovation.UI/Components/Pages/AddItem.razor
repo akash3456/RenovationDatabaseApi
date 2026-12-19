@@ -1,0 +1,261 @@
+﻿@page "/add-Item"
+@using System.Net.Http;
+@using MediatR
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.AspNetCore.Components.Web
+@using Newtonsoft.Json
+@using Renovation.UI.Components.Pages.Models
+@using Renovation.UI.Components.Pages.Models.Enums
+@using Renovation.UI.Services
+@using RenovationDatabaseApi.Models;
+@using Renovation.UI.Components.Pages.Modals;
+
+@inject RenovationEventService eventService;
+
+<PageTitle>Register an Item you are using as part of Renovation</PageTitle>
+
+<div class="padding p-3">
+    <button class="btn btn-primary">Add Supplier</button>
+</div>
+
+<EditForm FormName="AddMaterial" Model="item" OnValidSubmit="HandleSubmit">
+    <DataAnnotationsValidator />
+    <ValidationSummary />
+    <fieldset class="border p-3">
+        <legend class="float-none w-auto px-2">Enter Product Details</legend>
+        <div class="d-flex gap-2">
+            <div class="d-flex flex-column">
+                <ValidationMessage For="@(() => item!.ProductName)" />
+                <label>Product Name</label>
+                <InputText @bind-Value="item!.ProductName" style="width:250px;" class="form-control pb-1" placeholder="Product you using"></InputText>
+            </div>
+            <div class="d-flex flex-column">
+                <label>Material</label>
+                <InputText @bind-Value="item!.Material" style="width:250px" class="form-control pb-1" placeholder="Product Material"></InputText>
+                <ValidationMessage For="@(() => item!.Material)" />
+            </div>
+            <div class="d-flex flex-column">
+                <label>Supplier Name</label>
+                <InputText @bind-Value="item!.SupplierName" style="width:250px" class="form-control pb-1" placeholder="Enter Supplier"></InputText>
+                <ValidationMessage For="@(() => item!.SupplierName)" />
+            </div>
+            <div class="d-flex flex-column">
+                <label>Unit</label>
+                <InputText @bind-Value="item!.Unit" style="width:250px" class="form-control pb-1" placeholder="Enter Unit"></InputText>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="border p-3">
+        <legend class="float-none w-auto px-2">Enter Measurement Details</legend>
+        <div class="d-flex gap-2">
+            <div class="d-flex flex-column">
+                <label for="height">Height</label>
+                <InputNumber id="height" @bind-Value="item!.Height" style="width:250px" class="form-control mb-3">
+                </InputNumber>
+            </div>
+            <div class="d-flex flex-column">
+                <label for="width">Width</label>
+                <InputNumber id="width" @bind-Value="item!.Width" style="width:250px" class="form-control mb-3"></InputNumber>
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="border p-3">
+        <legend class="float-none w-auto px-2">Enter Price Details</legend>
+        <div class="d-flex gap-2">
+            <div class="d-flex flex-column">
+                <label for="quantity">Quantity<InputNumber id="quantity" @bind-Value="item!.Quantity" style="width:250px" class="form-control mb-3"></InputNumber></label>
+                <ValidationMessage For="@(() => item!.Quantity)" />
+
+            </div>
+            <div class="d-flex flex-column">
+                <label for="price">Price <InputNumber @bind-Value="item!.Price" class="form-control mb-3" step="0.01"></InputNumber></label>
+                <ValidationMessage For="@(() => item!.Price)" />
+            </div>
+        </div>
+    </fieldset>
+
+    <fieldset class="border p-3">
+        <legend class="float-none w-auto px-2">Select Room</legend>
+        <div class="d-flex gap-2">
+            <div class="d-flex flex-column">
+                <InputSelect @bind-Value="item!.RoomType" class="form-control mb-3">
+                    <option value="">Select Room Type</option>
+                    @foreach (var room in Enum.GetValues<RoomType>())
+                    {
+                        <option value="@((int)room)">@room</option>
+                    }
+                </InputSelect>
+
+            </div>
+        </div>
+    </fieldset>
+
+    <div class="padding p-3">
+        <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+
+</EditForm>
+
+<Renovation.UI.Components.Pages.Modals.Modal Visible="@showModal"
+                                             VisibleChanged="OnModalChanged">
+    <fieldset class="border p-3">
+        <legend class="float-none w-auto px-2">@modalMessage</legend>
+        <div class="mb-3">
+            <div class="small text-secondary">Product Name</div>
+            @SubmittedItems.ProductName
+        </div>
+        <div class="mb-3">
+            <div class="small text-secondary">Price Total</div>
+            <p>@DisplayPrice(SubmittedItems.Price, SubmittedItems.Quantity)</p>
+        </div>
+        <div class="mb-3">
+            <div class="small text-secondary">Room</div>
+            <p>@(((RoomType?)SubmittedItems.RoomType)?.ToString() ?? "No room")</p>
+        </div>
+
+        <div class="mb-3">
+            <div class="small text-secondary">Material</div>
+            <p>@SubmittedItems.Material</p>
+        </div>
+
+        <div class="mb-3">
+            <div class="small text-secondary">Unit</div>
+            <p>@SubmittedItems.Unit</p>
+        </div>
+
+        <div class="mb-3">
+            <div class="small text-secondary">SupplierName</div>
+            <p>@SubmittedItems.SupplierName</p>
+        </div>
+
+        <div class="mb-3">
+            <div class="small text-secondary">Measures</div>
+            <p>@SubmittedItems.Height x @SubmittedItems.Width</p>
+        </div>
+
+    </fieldset>
+</Renovation.UI.Components.Pages.Modals.Modal>
+
+@code {
+    private Item? item { get; set; } = new();
+    [Inject] private HttpClient _oclient { get; set; }
+    [Inject] private IConfiguration _configuration { get; set; }
+    [Inject] private IMediator _eventPublisher { get; set; }
+    [Inject] private NavigationManager navigationManager { get; set; }
+    private Item SubmittedItems = new();
+    private bool showModal;
+    private string modalMessage;
+    private string baseUrl = string.Empty;
+
+    public void Dispose()
+    {
+        eventService.ItemAdded -= OnItemAdded;
+    }
+
+    protected override void OnInitialized()
+    {
+        item ??= new();
+
+        baseUrl = _configuration.GetSection("EventPublisher").Value
+              ?? throw new ArgumentNullException();
+
+        _oclient.BaseAddress = new Uri(baseUrl);
+        
+
+        //adds it to a list and is a subscription.
+        eventService.ItemAdded += OnItemAdded;
+    }
+
+    private async void OnItemAdded(ItemAddedEvent itemModel)
+    {
+        if (showModal) return;
+
+        showModal = true;
+        modalMessage = "The item was added successfully.";
+        SubmittedItems = (new Item
+        {
+            Width = itemModel.item.width,
+            Material = itemModel.item.material,
+            Price = itemModel.item.price,
+            ProductName = itemModel.item.productName,
+            Id = itemModel.item.id,
+            Quantity = itemModel.item.quantity,
+            SupplierName = itemModel.item.supplierName,
+            Stamped = itemModel.item.stamped,
+            Unit = itemModel.item.unit,
+            RoomType = (int?)itemModel.item.RoomType,
+            Height = itemModel.item.height
+        });
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleSubmit()
+    {
+        if (item is null)
+            return;
+
+        using var cts = new CancellationTokenSource();
+        await Save(item, cts.Token);
+
+        ResetForm();
+    }
+
+    private void ResetForm()
+    {
+        item = new Item();
+        StateHasChanged();
+    }
+
+    private async Task Save(Item item, CancellationToken cancellationToken)
+    {
+        try
+        {
+            item.Stamped = DateTime.UtcNow;
+            item.Id = Guid.NewGuid();
+            var jsonSerializer = JsonConvert.SerializeObject(item);
+            var httpContent = new StringContent(jsonSerializer,
+                new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
+
+            var httpRequestMessage = new HttpRequestMessage();
+            httpRequestMessage.Content = httpContent;
+            httpRequestMessage.Method = HttpMethod.Post;
+
+            var request = await _oclient.SendAsync(httpRequestMessage, cancellationToken);
+            var response = request.EnsureSuccessStatusCode();
+
+            //event publisher.
+            await _eventPublisher.Publish(new ItemAddedEvent(new ItemModel
+            {
+                height = item.Height,
+                width = item.Width,
+                material = item.Material,
+                price = item.Price,
+                productName = item.ProductName,
+                id = item.Id,
+                quantity = item.Quantity,
+                supplierName = item.SupplierName,
+                stamped = item.Stamped,
+                unit = item.Unit,
+                RoomType = (RoomType?)item.RoomType
+            }), cancellationToken);
+
+        }
+        catch (Exception oException)
+        {
+            Console.WriteLine(oException.Message);
+        }
+    }
+    private void OnModalChanged(bool args)
+    {
+        showModal = args;
+        StateHasChanged();
+        navigationManager.NavigateTo("/", true);
+    }
+
+    private static double DisplayPrice(double price, int quantity)
+    {
+        return price * quantity;
+    }
+}

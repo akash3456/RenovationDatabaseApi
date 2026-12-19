@@ -1,0 +1,290 @@
+﻿@page "/items"
+@using Renovation.UI.Components.Pages.Models.Enums
+@using Renovation.UI.Components.Pages.Models
+@using Renovation.UI.Controls.Datagrid
+@using Renovation.UI.Services;
+
+@inject RenovationEventService renovationEventService
+
+<h3>Items</h3>
+<div class="mb-3 d-flex gap-4">
+    <div>
+        <InputSelect id="room" @bind-Value="selectedRoom" @bind-Value:after="RoomChanged" class="form-select mb-3" style="width: 200px;">
+            <option value="">All Rooms</option>
+            @foreach (var room in Enum.GetValues<RoomType>())
+            {
+                <option value="@room">@room</option>
+            }
+        </InputSelect>
+    </div>
+    <div>
+        <button @onclick="() => RequestLabourPayment(new ItemListViewModel { PaymentType = PaymentType.Labour })" class="btn btn-primary btn-danger">Record Labour Payment</button>
+    </div>
+</div>
+
+@if (Source.Count() == 0)
+{
+    <div class="alert alert-danger" role="alert">
+        No data available for the selected room.
+    </div>
+}
+else
+{
+    <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@showModal">
+        @if (SelectedListViewModel != null)
+        {
+            <EditForm FormName="MakePayment" Model="SelectedListViewModel" OnValidSubmit="HandleSubmit">
+                <fieldset class="border p-3">
+                <legend class="float-none w-auto px-2">Make Payment</legend>
+                <DataAnnotationsValidator />
+                <ValidationSummary />
+                <div class="mb-3">
+                    <label>Amount to Pay</label>
+                    <InputNumber class="form-control mb-3" step="0.01" @bind-Value="SelectedListViewModel.AmountToPay"></InputNumber>
+                </div>
+                <div class="mb-3">
+                    <label>Payment Date</label>
+                    <InputDate class="form-control mb-3" @bind-Value="SelectedListViewModel.lastPaymentDate"></InputDate>
+                </div>
+
+                <div class="mb-3">
+                    <label>Payment Type</label>
+                    <div class="small text-secondary">@PaymentType.Material</div>
+                </div>
+
+                <div class="mb-3">
+                    <label>Paid To Whom</label>
+                    <InputText class="form-control mb-3" @bind-Value="SelectedListViewModel.paidToWhom"></InputText>
+                </div>
+                <div class="mb-3 d-flex gap-4">
+                    <div>
+                        <div class="small text-secondary">Amount to pay</div>
+                        <div class="fs-4 fw-bold">
+                            @(SelectedListViewModel?.AmountToPay?.ToString("C2",
+                                                    System.Globalization.CultureInfo.GetCultureInfo("en-GB")) ?? "-")
+                    </div>
+                </div>
+                <div>
+                    <div class="small text-secondary">Date to pay</div>
+                    <div class="fs-4 fw-bold">
+                        @(SelectedListViewModel?.lastPaymentDate?.ToString("dd/MM/yyyy") ?? "-")
+                    </div>
+                </div>
+                <div>
+                    <div class="small text-secondary">Paid to whom</div>
+                    <div class="fs-4 fw-bold">
+                        @(SelectedListViewModel?.paidToWhom ?? "-")
+                    </div>
+                </div>
+            </div>
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Make Payment</button>
+            </div>
+        </fieldset>
+    </EditForm>
+        }
+</Renovation.UI.Components.Pages.Modals.Modal>
+
+    //rowClicked is the event. ShowPaymentHistory is the callback. 
+
+    <DataGrid TItem="ItemListViewModel" Items="Source" RowClicked="ShowPaymentHistory" IsRowClickable="@(item => !string.IsNullOrEmpty(item.LabourJobId))"
+              RowClass="@(item=>item.IsFullyPaid ? "fully-paid" : "not fully paid")">
+        <DataGridColumn TItem="ItemListViewModel" Title="Item Id/Labour Item Id" Field="@(p => p.ItemId == null ? p.LabourJobId : p.ItemId)"></DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Room Type">
+            <Template Context="context">
+            @switch (context.roomType)
+                {
+                    case RoomType.Bathroom:
+                        <span class="badge rounded-pill text-bg-secondary">@RoomType.Bathroom</span>
+                        break;
+                    case RoomType.MasterBedroom:
+                        <span class="badge rounded-pill" style="background-color:#618190; color:white">@RoomType.MasterBedroom</span>
+                        break;
+                    case RoomType.Porch:
+                        <span class="badge text-bg-success">@RoomType.Porch</span>
+                        break;
+                    case RoomType.LivingRoom:
+                        <span class="badge rounded-pill text-bg-dark">@RoomType.LivingRoom</span>
+                        break;
+                    case RoomType.SecondaryBedroom:
+                        <span class="badge text-bg-light">@RoomType.SecondaryBedroom</span>
+                        break;
+                    case RoomType.ThirdBedroom:
+                        <span class="badge rounded-pill text-bg-primary">@RoomType.ThirdBedroom</span>
+                        break;
+                    case RoomType.Kitchen:
+                        <span class="badge rounded-pill text-bg-warning">@RoomType.Kitchen</span>
+                        break;
+                    case RoomType.Garden:
+                        <span class="badge rounded-pill text-bg-info">@RoomType.Garden</span>
+                        break;
+                }
+            </Template>
+        </DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Description" Field="@(p => p.Description)"></DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Total Paid" Field="@(p => p.TotalPaid.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")))"></DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Item Total" Field="@(p => p.ItemTotal.HasValue ? p.ItemTotal.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")) : "-")"></DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Agreed Cost" Field="@(p => p.AgreedCost.HasValue ? p.AgreedCost.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")) : "-")"></DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Payment Type">
+            <Template>
+                @{
+                    if (context.PaymentType == PaymentType.Material)
+                    {
+                        <span class="badge rounded-pill text-bg-success">@context.PaymentType</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-primary">@context.PaymentType</span>
+                    }
+                }
+            </Template>
+        </DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Payment Date"
+                        Field="@(p => (p.lastPaymentDate == DateTime.MinValue || p.lastPaymentDate == null) ? "No payments Yet" : p.lastPaymentDate.Value.ToString("dd/MM/yyyy"))"></DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Make Payment">
+            <Template>
+                @{
+                    if (context.IsFullyPaid)
+                    {
+                        <button type="button" class="btn btn-success">Paid</button>
+                    }
+                    else
+                    {
+                        if (context.PaymentType == PaymentType.Labour)
+                        {
+                            <button @onclick="() => RequestLabourPayment(context)" class="btn btn-danger">Make Labour Payment</button>
+                        }
+                        else
+                        {
+                            <button context="@context" class="btn btn-primary" @onclick="() => RequestPayment(context)">
+                                Record Payment
+                            </button>
+                        }
+                    }
+                }
+            </Template>
+        </DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Mark as Fully Paid" Field="(p => p.MarkAsFullyPaid)">
+            <Template>
+                <input type="checkbox" data-debug="paid grid test" aria-label="Mark as fully paid" 
+                class="form-check-input"
+                checked="@(context.IsFullyPaid ? "checked" : null)"
+                disabled="@context.IsFullyPaid"
+                @onclick="() => ShowPaidModal(context)" 
+                @onclick:stopPropagation="true"
+                @onclick:preventDefault="true"/>
+            </Template>
+        </DataGridColumn>
+    </DataGrid>
+
+    <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@labourModal">
+        <EditForm FormName="MakeLabourPayment" Model="PaymentFormModel" OnValidSubmit="HandleSubmit">
+            <fieldset class="border p-3">
+                <legend class="float-none w-auto px-2">Make Labour Payment</legend>
+                <div class="mb-3">
+                    <label>Amount to Pay</label>
+                    <InputNumber class="form-control mb-3" step="0.01" @bind-Value="PaymentFormModel.AmountPaid"></InputNumber>
+                </div>
+                <div class="mb-3">
+                    <label>Payment Date</label>
+                    <InputDate class="form-control mb-3" @bind-Value="PaymentFormModel.PaymentDate"></InputDate>
+                </div>
+
+                <div class="mb-3">
+                    <label>Agreed Cost</label>
+                    <InputNumber class="form-control mb-3" step="0.01" @bind-Value="PaymentFormModel.AgreedCost"></InputNumber>
+                </div>
+
+                <div class="mb-3">
+                    <label>Payment Type</label>
+                    <div class="small text-secondary">@PaymentFormModel.paymentType</div>
+                </div>
+
+                <div class="mb-3">
+                    <label>Description</label>
+                    <InputText class="form-control mb-3" placeholder="Enter description" @bind-Value="PaymentFormModel.Description"></InputText>
+                </div>
+
+                <div class="mb-3">
+                    <label>Room type</label>
+                    <InputSelect id="room" @bind-Value="PaymentFormModel.roomType" class="form-select mb-3" style="width: 200px;">
+                        <option value="">All Rooms</option>
+                        @foreach (var room in Enum.GetValues<RoomType>())
+                        {
+                            <option value="@room">@room</option>
+                        }
+                </InputSelect>
+            </div>
+
+            <div class="mb-3">
+                <label>Paid To Whom</label>
+                <InputText class="form-control mb-3"
+                           @bind-Value="PaymentFormModel.PaidTo" placeholder="Enter recipient name"></InputText>
+            </div>
+
+            <div class="mb-3 d-flex gap-4">
+                <div>
+                    <div class="small text-secondary">Amount to pay</div>
+                    <div class="fs-4 fw-bold">
+                        @(PaymentFormModel.AmountPaid.ToString("C2",
+                                                System.Globalization.CultureInfo.GetCultureInfo("en-GB")) ?? "-")
+                                                                                                             </div>
+                                                                                                         </div>
+                                                                                                         <div>
+                                                                                                             <div class="small text-secondary">Date to pay</div>
+                                                                                                             <div class="fs-4 fw-bold">
+                                                                                                                 @(PaymentFormModel.PaymentDate.ToString("dd/MM/yyyy") ?? "-")
+                                                                                                             </div>
+                                                                                                         </div>
+                                                                                                         <div>
+                                                                                                             <div class="small text-secondary">Paid to whom</div>
+                                                                                                             <div class="fs-4 fw-bold">
+                                                                                                                 @(PaymentFormModel.PaidTo ?? "-")
+                                                                                                             </div>
+                                                                                                         </div>
+                                                                                                     </div>
+                                                                                                     <div class="mb-3">
+                                                                                                         <button type="submit" class="btn btn-primary">Make Payment</button>
+                                                                                                     </div>
+                                                                                                 </fieldset>
+                                                                                             </EditForm>
+                                                                                         </Renovation.UI.Components.Pages.Modals.Modal>
+
+    <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@markPaidModel">
+    <EditForm FormName="markFullyPaid" Model="SelectedListViewModel" OnValidSubmit="SubmitPayment">
+        <fieldset class="border p-3">
+            <legend class="float-none w-auto px-2">Mark as Paid</legend>
+            <div class="mb-3">
+                <div class="small text-secondary">Amount to pay</div>
+                <div class="fs-4 fw-bold">
+                    @(
+                        SelectedListViewModel?.AmountToPay.HasValue == true
+                            ? SelectedListViewModel.AmountToPay.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB"))
+                            : "-")
+                </div>
+            </div>
+            <div class="mb-3">
+                <div class="small text-secondary">Product Name</div>
+                <div class="fs-4 fw-bold">
+                    @(SelectedListViewModel?.Description)
+                </div>
+            </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">Make Payment</button>
+                </div>
+            </fieldset>
+        </EditForm>
+    </Renovation.UI.Components.Pages.Modals.Modal>
+
+    <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@paymentHistoryModal">
+        <fieldset class="border-3">
+            <legend class="float-none w-auto px-2">Payment History</legend>
+
+        </fieldset>
+    </Renovation.UI.Components.Pages.Modals.Modal>
+
+    <ToastComponent Visible="@showToast" VisibleChanged="OnToastChanged">
+        <h3>Payment Submitted Successfully</h3>
+    </ToastComponent>
+}

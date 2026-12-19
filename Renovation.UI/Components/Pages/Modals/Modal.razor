@@ -1,0 +1,35 @@
+﻿@if (Visible)
+{
+    <div class="modal-backdrop"></div>
+
+    <div class="modal-container">
+        <div class="modal-overlay" @onclick="OnOverlayClick"></div>
+        <div class="modal-content">
+            @ChildContent 
+            <div class="text-end mt-3">
+                <button class="btn btn-secondary" @onclick:stopPropagation="true" @onclick="CloseModal">
+                    Close
+                </button>
+
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+
+    [Parameter] public bool Visible { get; set; }
+
+    [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private async Task CloseModal()
+    {
+        await VisibleChanged.InvokeAsync(false);
+    }
+    private void OnOverlayClick()
+    {
+        VisibleChanged.InvokeAsync(false);
+    }
+}

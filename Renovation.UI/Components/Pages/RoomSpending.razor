@@ -1,0 +1,30 @@
+﻿@page "/budget"
+
+@using Renovation.UI.Components.Pages.Models.Enums
+@using Renovation.UI.Controls.Datagrid
+@using Renovation.UI.Components.Pages.Models
+
+<h3>Room Spending</h3>
+
+<InputSelect id="room" @bind-Value="selectedRoom" @bind-Value:after="RoomChanged" class="form-select mb-3" style="width: 200px;">
+    <option value="">All Rooms</option>
+    @foreach (var room in Enum.GetValues<RoomType>())
+    {
+        <option value="@room">@room</option>
+    }
+</InputSelect>
+
+@if (Source.Count() == 0)
+{
+    <div class="alert alert-danger" role="alert">
+        No data available for the selected room.
+    </div>
+}
+else
+{
+    <DataGrid TItem="RoomSpendingSummary" Items="Source">
+        <DataGridColumn TItem="RoomSpendingSummary" Title="Room Type" Field="@(p => p.RoomType)"></DataGridColumn>
+        <DataGridColumn TItem="RoomSpendingSummary" Title="Total Material Cost" Field="@(p => p.ItemTotal)"></DataGridColumn>
+        <DataGridColumn TItem="RoomSpendingSummary" Title="Total Paid" Field="@(p => p.PaidTotal)"></DataGridColumn>
+    </DataGrid>
+}

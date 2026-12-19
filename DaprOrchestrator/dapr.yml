@@ -1,0 +1,28 @@
+﻿version: 1
+apps:
+    - appID: publisher
+      appDirPath: ../Renovation.Publisher
+      appPort: 5139
+      command: ["dotnet", "run"]
+
+    - appID: api
+      appDirPath: ../DaprOrchestrator
+      appPort: 7001
+      command: ["dotnet", "run"]
+    
+    - appID: renovationBo
+      appDirPath: ../RenovationBo
+      appPort: 5200
+      command: ["dotnet", "run"]
+
+    - appID: renovationWorker
+      appDirPath: ../RenovationWorker
+      appPort: 5290
+      command: ["dotnet","run"]
+
+    - appID: renovationAuditWorker
+      appDirPath: ../RenovationAuditWorker
+      appPort: 5180
+      command: ["dotnet","run"]
+
+componentsPath: ./components

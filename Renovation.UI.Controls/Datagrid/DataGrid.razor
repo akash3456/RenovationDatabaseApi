@@ -1,0 +1,39 @@
+﻿@typeparam TItem
+
+
+<CascadingValue TValue="DataGrid<TItem>" Value="this">
+    @ChildContent
+</CascadingValue>
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            @foreach (var column in Columns)
+            {
+                <th>@column.Title</th>
+            }
+        </tr>
+    </thead>
+
+    <tbody>
+        @foreach (var item in Items)
+        {
+            //hasDelegate tells us whether the parent component has supplied a handler. 
+            var canClick = RowClicked.HasDelegate && (IsRowClickable?.Invoke(item) ?? true);
+            var rowClass = RowClass?.Invoke(item);
+            <tr @onclick="() => HandleRowClick(item, canClick)" class="@rowClass @canClick">
+                @foreach (var col in Columns)
+                {
+                    @if (col.Template is not null)
+                    {
+                        <td>@col.Template(item)</td>
+                    }
+                    else
+                    {
+                        <td>@col.Field(item)</td>
+                    }
+                }
+            </tr>
+        }
+    </tbody>
+</table>

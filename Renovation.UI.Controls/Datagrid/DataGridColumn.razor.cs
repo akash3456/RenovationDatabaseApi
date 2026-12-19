@@ -1,0 +1,33 @@
+﻿using Microsoft.AspNetCore.Components;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace Renovation.UI.Controls.Datagrid
+{
+    public partial class DataGridColumn<TItem> : ComponentBase
+    {
+        [CascadingParameter]
+        public DataGrid<TItem> Owner { get; set; }
+
+        [Parameter]
+        public string Title { get; set; }
+
+        [Parameter]
+        public Func<TItem, object> Field { get; set; }
+
+        [Parameter] public bool Sortable { get; set; } = true;
+
+        //render fragment is a chunk of UI. 
+        [Parameter] public RenderFragment<TItem> Template { get; set; }
+
+        internal bool SortDescending { get; set; }
+
+        protected override void OnInitialized()
+        {
+            Owner.AddColumn(this);
+        }
+    }
+}

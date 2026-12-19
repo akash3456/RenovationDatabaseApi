@@ -1,0 +1,5 @@
+﻿tr.fully-paid > td{
+    --bs-table-bg: #e8f3ea;
+}
+
+tr:hover > td {background-color:blueviolet;}
