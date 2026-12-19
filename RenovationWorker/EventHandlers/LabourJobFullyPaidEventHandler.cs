@@ -17,10 +17,17 @@ namespace RenovationWorker.EventHandlers
             "labourJobId"
         ];
 
-        public Task HandleAsync(EventModel @event, CancellationToken cancellationToken)
+        public async Task HandleAsync(EventModel @event, CancellationToken cancellationToken)
         {
-            var LabourJobId = Guid.Parse(@event.Keys["labourJobId"]);
+            await eventPublisher.PublishAsync(new EventModel
+            {
+                DateStarted = DateTime.UtcNow,
+                Name = EventNames.AuditEventStarted,
+                Keys = new Dictionary<string, string>(),
+                Id = @event.Id
+            }, EventTopicNames.AuditEventStarted, cancellationToken);
 
+            var LabourJobId = Guid.Parse(@event.Keys["labourJobId"]);
             var invalidKeys = requiredKeys.Where(key => !@event.Keys.TryGetValue(key, out var value));
 
             try
@@ -29,15 +36,34 @@ namespace RenovationWorker.EventHandlers
                 {
                     throw new ArgumentException($"Missing required keys: {string.Join(", ", invalidKeys)}");
                 }
-                return labourPaymentRecorded.ExecuteAsync(new RenovationDatabaseApi.Models.LabourJob 
-                { Id = LabourJobId}, cancellationToken);
+
+                var performRequest = await labourPaymentRecorded.ExecuteAsync(new RenovationDatabaseApi.Models.LabourJob
+                { Id = LabourJobId }, cancellationToken);
+
+                if (performRequest)
+                {
+                    @event.Keys.Add("eventName", EventNames.LabourJobFullyPaid);
+                    await eventPublisher.PublishAsync(new EventModel
+                    {
+                        DateStarted = DateTime.UtcNow,
+                        Id = @event.Id,
+                        Name = EventNames.AuditEventSucceeded,
+                        Keys = @event.Keys
+                    }, EventTopicNames.AuditEventSucceeded, cancellationToken);
+                }
             }
             catch (Exception ex)
             {
                 // Log the exception
                 Console.WriteLine($"Error handling event {EventName}: {ex.Message}");
-                // Optionally, you can rethrow the exception or handle it as needed
-                throw;
+                @event.Keys.Add("errorMessage", ex.Message);
+                await eventPublisher.PublishAsync(new EventModel
+                {
+                    DateStarted = DateTime.UtcNow,
+                    Id = @event.Id,
+                    Name = EventNames.AuditEventFailed,
+                    Keys = @event.Keys
+                }, EventTopicNames.AuditEventFailed, cancellationToken);                
             }
         }
     }

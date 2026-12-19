@@ -27,8 +27,8 @@ namespace RenovationDatabaseApi.Commands
             return new ResultDto
             {
                 IsSuccess = result != 0,
-                Message = "Labour payment recorded successfully.",
-                AuditMessages = new List<string> { "Labour payment recorded." },
+                Message = "Labour payment updated successfully.",
+                AuditMessages = new List<string> { "Labour payment updated" },
                 Keys = command.Keys,
                 resultSet = new Dictionary<string, QueryModel>()
             };

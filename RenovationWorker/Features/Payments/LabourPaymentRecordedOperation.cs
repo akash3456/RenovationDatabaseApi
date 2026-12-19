@@ -5,6 +5,8 @@ namespace RenovationWorker.Features.Payments
 {
     public sealed class LabourPaymentRecordedOperation(HttpClient httpClient)
     {
+        public List<string> auditMessages = new List<string>();
+
         public async Task<bool> ExecuteAsync(LabourJob labourJob, CancellationToken cancellationToken = default)
         {
             var jsonContent = JsonConvert.SerializeObject(new CommandModel
@@ -21,7 +23,9 @@ namespace RenovationWorker.Features.Payments
             request.Content = new StringContent(jsonContent, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
             var makeRequest = await httpClient.SendAsync(request, cancellationToken);
             makeRequest.EnsureSuccessStatusCode();
-            return makeRequest.IsSuccessStatusCode;
+            var messages = await makeRequest.Content.ReadFromJsonAsync<List<string>>(cancellationToken);
+            auditMessages = messages ?? new List<string>();
+            return makeRequest.IsSuccessStatusCode; 
         }
 
         public async Task<bool> ExecuteAsync(LabourJob labourJob, string CommandName, CancellationToken token = default) 
