@@ -2,4 +2,4 @@
     --bs-table-bg: #e8f3ea;
 }
 
-tr:hover > td {background-color:blueviolet;}
+tr:hover > td {background-color:blueviolet; cursor:pointer;}

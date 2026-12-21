@@ -44,7 +44,7 @@ namespace RenovationWorker.EventHandlers
             var invalidKeys = requiredKeys.Where(key => !@event.Keys.TryGetValue(key, out var value));
             try
             {
-                if (invalidKeys.Count() > 0)
+                if (invalidKeys.Any())
                 {
                     throw new ValidationException($"Missing required keys or value:{string.Join(", ", invalidKeys)}");
                 }

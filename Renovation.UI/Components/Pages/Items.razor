@@ -1,9 +1,5 @@
 ﻿@page "/items"
-@using Renovation.UI.Components.Pages.Models.Enums
-@using Renovation.UI.Components.Pages.Models
-@using Renovation.UI.Controls.Datagrid
-@using Renovation.UI.Services;
-@using Renovation.UI.Components.Pages.Shared
+@using Renovation.UI.Components.Helpers.BlazorHelpers
 
 @inject RenovationEventService renovationEventService
 
@@ -31,7 +27,7 @@
 }
 else
 {
-    <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@showModal">
+    <Modal @bind-Visible="@showModal">
         @if (SelectedListViewModel != null)
         {
             <EditForm FormName="MakePayment" Model="SelectedListViewModel" OnValidSubmit="HandleSubmit">
@@ -84,7 +80,7 @@ else
         </fieldset>
     </EditForm>
         }
-    </Renovation.UI.Components.Pages.Modals.Modal>
+    </Modal>
     //rowClicked is the event. ShowPaymentHistory is the callback.
 
     <DataGrid TItem="ItemListViewModel" Items="Source" RowClicked="ShowPaymentHistory" IsRowClickable="@(item => !string.IsNullOrEmpty(item.LabourJobId))"
@@ -114,7 +110,7 @@ else
             </Template>
         </DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Payment Date"
-                        Field="@(p => (p.lastPaymentDate == DateTime.MinValue || p.lastPaymentDate == null) ? "No payments Yet" : p.lastPaymentDate.Value.ToString("dd/MM/yyyy"))"></DataGridColumn>
+                        Field="@(p => (p.lastPaymentDate == DateTime.MinValue || p.lastPaymentDate == null) ? "No payments Yet" : BlazorMarkupHelpers.DisplayAgoMarkup(p.lastPaymentDate.Value.DisplayAgo()))"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Make Payment">
             <Template>
                 @{
@@ -151,7 +147,7 @@ else
         </DataGridColumn>
     </DataGrid>
 
-    <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@labourModal">
+    <Modal @bind-Visible="@labourModal">
         <EditForm FormName="MakeLabourPayment" Model="PaymentFormModel" OnValidSubmit="HandleSubmit">
             <fieldset class="border p-3">
                 <legend class="float-none w-auto px-2">Make Labour Payment</legend>
@@ -222,7 +218,7 @@ else
                                                                                                      </div>
                                                                                                  </fieldset>
                                                                                              </EditForm>
-                                                                                         </Renovation.UI.Components.Pages.Modals.Modal>
+                                                                                         </Modal>
 
 <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@markPaidModel">
     <EditForm FormName="markFullyPaid" Model="SelectedListViewModel" OnValidSubmit="SubmitPayment">
@@ -251,12 +247,12 @@ else
         </EditForm>
     </Renovation.UI.Components.Pages.Modals.Modal>
 
-    <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@paymentHistoryModal">
-    @if (SelectedListViewModel?.LabourJobId != null)
+    <Modal Size="ModalSize.Large" @bind-Visible="@paymentHistoryModal">
+        @if (SelectedListViewModel?.LabourJobId != null)
         {
             <PaymentHistory LabourJobId="@(SelectedListViewModel?.LabourJobId)"></PaymentHistory>
         }
-    </Renovation.UI.Components.Pages.Modals.Modal>
+    </Modal>
 
     <ToastComponent Visible="@showToast" VisibleChanged="OnToastChanged">
         <h3>Payment Submitted Successfully</h3>

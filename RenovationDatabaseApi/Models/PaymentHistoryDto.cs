@@ -4,7 +4,7 @@
     {
         public Guid Id { get; set; }
 
-        public string Description { get; set; }
+        public required string Description { get; set; }
 
         public int RoomId { get; set; }
 
@@ -18,9 +18,9 @@
 
         public DateTime PaymentDate { get; set; }
 
-        public string PaidToWhom { get; set; }
+        public required string PaidToWhom { get; set; }
 
-        public string PaymentType { get; set; }
+        public required string PaymentType { get; set; }
 
         public Guid? LabourJobId { get; set; }
 
