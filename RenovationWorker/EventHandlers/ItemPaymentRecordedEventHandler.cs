@@ -12,6 +12,7 @@ namespace RenovationWorker.EventHandlers
     public class ItemPaymentRecordedEventHandler(
         ItemPaymentRecordedOperation recordedOperation,
         LabourPaymentRecordedOperation labourPaymentRecorded,
+        LabourJobExistsOperation jobExistsOperation,
         IAuditEventPublisher auditEventPublisher,
         ILogger<ItemPaymentRecordedEventHandler> _logger) : IEventHandler
     {
@@ -51,29 +52,33 @@ namespace RenovationWorker.EventHandlers
                 //need to add lines in the labour jobs table. 
                 if (@event.Keys.ContainsKey("labourJobId"))
                 {
-                    var addLabourPayment = labourPaymentRecorded.ExecuteAsync(new LabourJob
+                    var checkForLabourJobExistence = await jobExistsOperation.ExecuteAsync(Guid.Parse(@event.Keys["labourJobId"]), cancellationToken);
+                    if (!checkForLabourJobExistence)
                     {
-                        Id = Guid.Parse(@event.Keys["labourJobId"]),
-                        RoomId = int.Parse(@event.Keys["roomId"]),
-                        CreatedAt = DateTime.Parse(@event.Keys["paymentDate"]),
-                        Description = @event.Keys["description"],
-                        AgreedCost = double.Parse(@event.Keys["agreedCost"])
-                    }, CommandName.AddLabourPaymentRecordedCommandHandler, cancellationToken);
+                        var addLabourPayment = labourPaymentRecorded.ExecuteAsync(new LabourJob
+                        {
+                            Id = Guid.Parse(@event.Keys["labourJobId"]),
+                            RoomId = int.Parse(@event.Keys["roomId"]),
+                            CreatedAt = DateTime.Parse(@event.Keys["paymentDate"]),
+                            Description = @event.Keys["description"],
+                            AgreedCost = double.Parse(@event.Keys["agreedCost"])
+                        }, CommandName.AddLabourPaymentRecordedCommandHandler, cancellationToken);
 
-                    if (!addLabourPayment.Result)
-                    {
-                        throw new Exception("Failed to Insert Labour Job into database");
+                        if (!addLabourPayment.Result)
+                        {
+                            throw new Exception("Failed to Insert Labour Job into database");
+                        }
+
+                        @event.Keys.Add("eventName", EventNames.LabourPaymentRecorded);
+                        await auditEventPublisher.PublishAsync(new EventModel
+                        {
+                            DateStarted = DateTime.UtcNow,
+                            Id = @event.Id,
+                            Name = EventNames.AuditEventSucceeded,
+                            Keys = @event.Keys
+                        },
+                            EventTopicNames.AuditEventSucceeded, cancellationToken);
                     }
-
-                    @event.Keys.Add("eventName", EventNames.LabourPaymentRecorded);                    
-                    await auditEventPublisher.PublishAsync(new EventModel
-                    {
-                        DateStarted = DateTime.UtcNow,
-                        Id = @event.Id,
-                        Name = EventNames.AuditEventSucceeded,
-                        Keys = @event.Keys
-                    },
-                        EventTopicNames.AuditEventSucceeded, cancellationToken);
                 }
 
                 paymentToBeRecorded = new Payment

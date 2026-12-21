@@ -6,7 +6,8 @@ using RenovationDatabaseApi.Models;
 namespace RenovationBo.Services
 {
     public class PaymentService(
-        IPaymentItemRecordedEventPublisher eventPublisher) : IPaymentService
+        IPaymentItemRecordedEventPublisher eventPublisher, 
+        HttpClient oClient) : IPaymentService
     {
         public async Task<bool> AddPaymentInfo(Payment request, CancellationToken cancellationToken)
         {
@@ -44,6 +45,15 @@ namespace RenovationBo.Services
                 throw;
             }
             return succeeded;
+        }
+
+        public async Task<ResultDto> GetPaymentHistory(string labourJobId, CancellationToken cancellationToken)
+        {
+            var requestMessage = new HttpRequestMessage(HttpMethod.Get, $"payment-history?labourJobId={labourJobId}");
+            var makeRequest = await oClient.SendAsync(requestMessage, cancellationToken);
+            makeRequest.EnsureSuccessStatusCode();
+            var responseContent = await makeRequest.Content.ReadFromJsonAsync<ResultDto>();
+            return responseContent ?? new ResultDto();
         }
 
         public async Task<bool> MarkLabourPaymentFullyPaid(string labourJobId, CancellationToken cancellationToken)

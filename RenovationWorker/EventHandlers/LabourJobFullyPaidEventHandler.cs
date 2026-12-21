@@ -23,7 +23,7 @@ namespace RenovationWorker.EventHandlers
             {
                 DateStarted = DateTime.UtcNow,
                 Name = EventNames.AuditEventStarted,
-                Keys = new Dictionary<string, string>(),
+                Keys = [],
                 Id = @event.Id
             }, EventTopicNames.AuditEventStarted, cancellationToken);
 

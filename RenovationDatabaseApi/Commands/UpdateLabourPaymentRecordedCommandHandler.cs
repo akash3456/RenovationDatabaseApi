@@ -5,16 +5,11 @@ using RenovationDatabaseApi.Interfaces;
 
 namespace RenovationDatabaseApi.Commands
 {
-    public class UpdateLabourPaymentRecordedCommandHandler : ISQLCommandHandler
+    public class UpdateLabourPaymentRecordedCommandHandler(RenovationDbContext renovationDbContext) : ISQLCommandHandler
     {
-        private readonly RenovationDbContext renovationDbContext;
+        private readonly RenovationDbContext renovationDbContext = renovationDbContext;
         public string CommandName { get; set; } = nameof(UpdateLabourPaymentRecordedCommandHandler);
         public DateTime QueryDate { get; set; } = DateTime.UtcNow;
-
-        public UpdateLabourPaymentRecordedCommandHandler(RenovationDbContext renovationDbContext)
-        {
-            this.renovationDbContext = renovationDbContext;
-        }
 
         public async Task<ResultDto> Handle(CommandModel command)
         {
@@ -28,9 +23,9 @@ namespace RenovationDatabaseApi.Commands
             {
                 IsSuccess = result != 0,
                 Message = "Labour payment updated successfully.",
-                AuditMessages = new List<string> { "Labour payment updated" },
+                AuditMessages = ["Labour payment updated"],
                 Keys = command.Keys,
-                resultSet = new Dictionary<string, QueryModel>()
+                resultSet = []
             };
         }
     }

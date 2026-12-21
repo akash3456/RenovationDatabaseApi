@@ -8,8 +8,7 @@ namespace RenovationDatabaseApi.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class RenovationDatabaseController(ISQLCommandHandlerFactory
-        sQLCommandHandler,
+    public class RenovationDatabaseController(ISQLCommandHandlerFactory sQLCommandHandler,
         ISQLQueryHandlerFactory sQLQueryHandlerFactory) : ControllerBase
     {
         //need controller entry points here for the DB
@@ -31,6 +30,29 @@ namespace RenovationDatabaseApi.Controllers
                 return Ok(invokeCommand);
             }
         }
+
+        [HttpGet("labour-job-exists")]
+        public async Task<IActionResult> GetLabourJobExists(string labourJobId)
+        {
+            var getQueryHandler = _sQLQueryHandlerFactory.GetQueryHandler(nameof(LabourJobExistsQueryHandler));
+            if (getQueryHandler == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                var invokeQuery = await getQueryHandler.Handle(new QueryModel
+                {
+                    QueryName = nameof(LabourJobExistsQueryHandler),
+                    Keys = new Dictionary<string, string>
+                    {
+                        { "labourJobId",  labourJobId}
+                    }
+                });
+                return Accepted(invokeQuery);
+            }
+        }
+
 
         [HttpGet("rooms/{roomId}/spend-summary")]
         public async Task<IActionResult> GetRoomSpendSummaryAsync(int roomId)
@@ -98,6 +120,29 @@ namespace RenovationDatabaseApi.Controllers
             {
                 var invokeCommand = await getCommandHandler.Handle(commandModel);
                 return invokeCommand.IsSuccess ? Ok(invokeCommand) : StatusCode(500, invokeCommand);
+            }
+        }
+
+        [HttpGet("payment-history")]
+        public async Task<IActionResult> GetPaymentHistory(Guid LabourJobId)
+        {
+            var getQueryHandler = _sQLQueryHandlerFactory.GetQueryHandler(nameof(GetPaymentHistoryQueryHandler));
+            if (getQueryHandler == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                var handleQuery = await getQueryHandler.Handle(new QueryModel
+                {
+                    QueryName = getQueryHandler.Name,
+                    Keys = new Dictionary<string, string>
+                    {
+                        { "labourJobId", LabourJobId.ToString() }
+                    }
+                });
+
+                return Ok(handleQuery);
             }
         }
     }

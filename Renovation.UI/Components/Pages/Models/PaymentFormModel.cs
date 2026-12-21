@@ -19,5 +19,7 @@ namespace Renovation.UI.Components.Pages.Models
         public string Description { get; set; } = string.Empty;
 
         public double? AgreedCost { get; set; } = 100.00;
+
+        public Guid LabourJobId { get; set; }
     }
 }

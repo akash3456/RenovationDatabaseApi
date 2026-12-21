@@ -3,6 +3,7 @@
 @using Renovation.UI.Components.Pages.Models
 @using Renovation.UI.Controls.Datagrid
 @using Renovation.UI.Services;
+@using Renovation.UI.Components.Pages.Shared
 
 @inject RenovationEventService renovationEventService
 
@@ -35,33 +36,33 @@ else
         {
             <EditForm FormName="MakePayment" Model="SelectedListViewModel" OnValidSubmit="HandleSubmit">
                 <fieldset class="border p-3">
-                <legend class="float-none w-auto px-2">Make Payment</legend>
-                <DataAnnotationsValidator />
-                <ValidationSummary />
-                <div class="mb-3">
-                    <label>Amount to Pay</label>
-                    <InputNumber class="form-control mb-3" step="0.01" @bind-Value="SelectedListViewModel.AmountToPay"></InputNumber>
-                </div>
-                <div class="mb-3">
-                    <label>Payment Date</label>
-                    <InputDate class="form-control mb-3" @bind-Value="SelectedListViewModel.lastPaymentDate"></InputDate>
-                </div>
+                    <legend class="float-none w-auto px-2">Make Payment</legend>
+                    <DataAnnotationsValidator />
+                    <ValidationSummary />
+                    <div class="mb-3">
+                        <label>Amount to Pay</label>
+                        <InputNumber class="form-control mb-3" step="0.01" @bind-Value="SelectedListViewModel.AmountToPay"></InputNumber>
+                    </div>
+                    <div class="mb-3">
+                        <label>Payment Date</label>
+                        <InputDate class="form-control mb-3" @bind-Value="SelectedListViewModel.lastPaymentDate"></InputDate>
+                    </div>
 
-                <div class="mb-3">
-                    <label>Payment Type</label>
-                    <div class="small text-secondary">@PaymentType.Material</div>
-                </div>
+                    <div class="mb-3">
+                        <label>Payment Type</label>
+                        <div class="small text-secondary">@PaymentType.Material</div>
+                    </div>
 
-                <div class="mb-3">
-                    <label>Paid To Whom</label>
-                    <InputText class="form-control mb-3" @bind-Value="SelectedListViewModel.paidToWhom"></InputText>
-                </div>
-                <div class="mb-3 d-flex gap-4">
-                    <div>
-                        <div class="small text-secondary">Amount to pay</div>
-                        <div class="fs-4 fw-bold">
-                            @(SelectedListViewModel?.AmountToPay?.ToString("C2",
-                                                    System.Globalization.CultureInfo.GetCultureInfo("en-GB")) ?? "-")
+                    <div class="mb-3">
+                        <label>Paid To Whom</label>
+                        <InputText class="form-control mb-3" @bind-Value="SelectedListViewModel.paidToWhom"></InputText>
+                    </div>
+                    <div class="mb-3 d-flex gap-4">
+                        <div>
+                            <div class="small text-secondary">Amount to pay</div>
+                            <div class="fs-4 fw-bold">
+                                @(SelectedListViewModel?.AmountToPay?.ToString("C2",
+                                                        System.Globalization.CultureInfo.GetCultureInfo("en-GB")) ?? "-")
                     </div>
                 </div>
                 <div>
@@ -83,42 +84,15 @@ else
         </fieldset>
     </EditForm>
         }
-</Renovation.UI.Components.Pages.Modals.Modal>
-
-    //rowClicked is the event. ShowPaymentHistory is the callback. 
+    </Renovation.UI.Components.Pages.Modals.Modal>
+    //rowClicked is the event. ShowPaymentHistory is the callback.
 
     <DataGrid TItem="ItemListViewModel" Items="Source" RowClicked="ShowPaymentHistory" IsRowClickable="@(item => !string.IsNullOrEmpty(item.LabourJobId))"
               RowClass="@(item=>item.IsFullyPaid ? "fully-paid" : "not fully paid")">
         <DataGridColumn TItem="ItemListViewModel" Title="Item Id/Labour Item Id" Field="@(p => p.ItemId == null ? p.LabourJobId : p.ItemId)"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Room Type">
             <Template Context="context">
-            @switch (context.roomType)
-                {
-                    case RoomType.Bathroom:
-                        <span class="badge rounded-pill text-bg-secondary">@RoomType.Bathroom</span>
-                        break;
-                    case RoomType.MasterBedroom:
-                        <span class="badge rounded-pill" style="background-color:#618190; color:white">@RoomType.MasterBedroom</span>
-                        break;
-                    case RoomType.Porch:
-                        <span class="badge text-bg-success">@RoomType.Porch</span>
-                        break;
-                    case RoomType.LivingRoom:
-                        <span class="badge rounded-pill text-bg-dark">@RoomType.LivingRoom</span>
-                        break;
-                    case RoomType.SecondaryBedroom:
-                        <span class="badge text-bg-light">@RoomType.SecondaryBedroom</span>
-                        break;
-                    case RoomType.ThirdBedroom:
-                        <span class="badge rounded-pill text-bg-primary">@RoomType.ThirdBedroom</span>
-                        break;
-                    case RoomType.Kitchen:
-                        <span class="badge rounded-pill text-bg-warning">@RoomType.Kitchen</span>
-                        break;
-                    case RoomType.Garden:
-                        <span class="badge rounded-pill text-bg-info">@RoomType.Garden</span>
-                        break;
-                }
+                <RoomBadge RoomType="context.roomType"></RoomBadge>
             </Template>
         </DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Description" Field="@(p => p.Description)"></DataGridColumn>
@@ -152,7 +126,7 @@ else
                     {
                         if (context.PaymentType == PaymentType.Labour)
                         {
-                            <button @onclick="() => RequestLabourPayment(context)" class="btn btn-danger">Make Labour Payment</button>
+                            <button @onclick="() => RequestLabourPayment(context)" @onclick:stopPropagation="true" class="btn btn-danger">Make Labour Payment</button>
                         }
                         else
                         {
@@ -166,13 +140,13 @@ else
         </DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Mark as Fully Paid" Field="(p => p.MarkAsFullyPaid)">
             <Template>
-                <input type="checkbox" data-debug="paid grid test" aria-label="Mark as fully paid" 
-                class="form-check-input"
-                checked="@(context.IsFullyPaid ? "checked" : null)"
-                disabled="@context.IsFullyPaid"
-                @onclick="() => ShowPaidModal(context)" 
-                @onclick:stopPropagation="true"
-                @onclick:preventDefault="true"/>
+                <input type="checkbox" data-debug="paid grid test" aria-label="Mark as fully paid"
+                       class="form-check-input"
+                       checked="@(context.IsFullyPaid ? "checked" : null)"
+                       disabled="@context.IsFullyPaid"
+                       @onclick="() => ShowPaidModal(context)"
+                       @onclick:stopPropagation="true"
+                       @onclick:preventDefault="true" />
             </Template>
         </DataGridColumn>
     </DataGrid>
@@ -250,7 +224,7 @@ else
                                                                                              </EditForm>
                                                                                          </Renovation.UI.Components.Pages.Modals.Modal>
 
-    <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@markPaidModel">
+<Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@markPaidModel">
     <EditForm FormName="markFullyPaid" Model="SelectedListViewModel" OnValidSubmit="SubmitPayment">
         <fieldset class="border p-3">
             <legend class="float-none w-auto px-2">Mark as Paid</legend>
@@ -258,9 +232,9 @@ else
                 <div class="small text-secondary">Amount to pay</div>
                 <div class="fs-4 fw-bold">
                     @(
-                        SelectedListViewModel?.AmountToPay.HasValue == true
-                            ? SelectedListViewModel.AmountToPay.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB"))
-                            : "-")
+                                        SelectedListViewModel?.AmountToPay.HasValue == true
+                                        ? SelectedListViewModel.AmountToPay.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB"))
+                                        : "-")
                 </div>
             </div>
             <div class="mb-3">
@@ -278,10 +252,10 @@ else
     </Renovation.UI.Components.Pages.Modals.Modal>
 
     <Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@paymentHistoryModal">
-        <fieldset class="border-3">
-            <legend class="float-none w-auto px-2">Payment History</legend>
-
-        </fieldset>
+    @if (SelectedListViewModel?.LabourJobId != null)
+        {
+            <PaymentHistory LabourJobId="@(SelectedListViewModel?.LabourJobId)"></PaymentHistory>
+        }
     </Renovation.UI.Components.Pages.Modals.Modal>
 
     <ToastComponent Visible="@showToast" VisibleChanged="OnToastChanged">

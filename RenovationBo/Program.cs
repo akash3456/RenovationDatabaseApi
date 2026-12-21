@@ -12,8 +12,14 @@ builder.Services.AddOpenApi();
 builder.Services.AddHttpClient();
 //add dapr client for publishing events to dapr pubsub. 
 builder.Services.AddDaprClient();
+
+builder.Services.AddHttpClient<IPaymentService,PaymentService>(c =>
+{
+    c.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"] ??
+    throw new InvalidOperationException("Database Url is missing"));
+});
+
 builder.Services.AddTransient<IItemService,ItemService>();
-builder.Services.AddTransient<IPaymentService, PaymentService>();
 builder.Services.AddTransient<IItemEventPublisher, ItemEventPublisher>();
 builder.Services.AddTransient<IPaymentItemRecordedEventPublisher, ItemPaymentRecordedEventPublisher>();
 //builder.WebHost.UseUrls("http://0.0.0.0:8080");

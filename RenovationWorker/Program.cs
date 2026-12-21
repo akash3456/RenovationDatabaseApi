@@ -11,7 +11,7 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 //handlers.
 builder.Services.AddTransient<IEventHandlerFactory, EventHandlerFactory>();
-builder.Services.AddTransient<IEventHandler,AddItemEventHandler>();
+builder.Services.AddTransient<IEventHandler, AddItemEventHandler>();
 builder.Services.AddTransient<IEventHandler, LabourJobFullyPaidEventHandler>();
 builder.Services.AddTransient<IEventHandler, ItemPaymentRecordedEventHandler>();
 
@@ -22,21 +22,27 @@ builder.Services.AddTransient<IAuditEventPublisher, AuditEventPublisher>();
 builder.Services.AddHttpClient<AddItemOperation>(
     client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"] 
+    client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"]
         ?? throw new InvalidOperationException("Database Url is missing"));
 });
 
 builder.Services.AddHttpClient<LabourPaymentRecordedOperation>(
     client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"] 
+    client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"]
         ?? throw new InvalidOperationException("Database Url is missing"));
+});
+
+builder.Services.AddHttpClient<LabourJobExistsOperation>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"] ??
+    throw new InvalidOperationException("Database url is missing"));
 });
 
 builder.Services.AddHttpClient<ItemPaymentRecordedOperation>(
     client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"] 
+    client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"]
         ?? throw new InvalidOperationException("Database Url is missing"));
 });
 

@@ -7,16 +7,11 @@ using RenovationDatabaseApi.Models;
 
 namespace RenovationDatabaseApi.Commands
 {
-    public class ItemPaymentRecordedCommandHandler : ISQLCommandHandler
+    public class ItemPaymentRecordedCommandHandler(RenovationDbContext Database) : ISQLCommandHandler
     {
-        private readonly RenovationDbContext _dbContext;
+        private readonly RenovationDbContext _dbContext = Database;
         public string CommandName { get; set; } = nameof(ItemPaymentRecordedCommandHandler);
         public DateTime QueryDate { get; set; } = DateTime.Now;
-
-        public ItemPaymentRecordedCommandHandler(RenovationDbContext Database)
-        {
-            _dbContext = Database; 
-        }
 
         public async Task<ResultDto> Handle(CommandModel command)
         {
@@ -29,13 +24,13 @@ namespace RenovationDatabaseApi.Commands
             parameters.Add("@PaymentDate", DateTime.Parse(command.Keys["paymentDate"]));
             parameters.Add("@PaidToWhom", command.Keys["paidToWhom"]);
             parameters.Add("@PaymentType", command.Keys["paymentType"]);
-            parameters.Add("@ItemId", command.Keys.ContainsKey("itemId") ? Guid.Parse(command.Keys["itemId"]) : null);
-            parameters.Add("@LabourJobId", command.Keys.ContainsKey("labourJobId") ? Guid.Parse(command.Keys["labourJobId"]) : null);
+            parameters.Add("@ItemId", command.Keys.TryGetValue("itemId", out string? value) ? Guid.Parse(value) : null);
+            parameters.Add("@LabourJobId", command.Keys.TryGetValue("labourJobId", out string? labourJobId) ? Guid.Parse(labourJobId) : null);
             var result = await connection.ExecuteAsync(SqlQuery.PaymentInsert,parameters);
 
             return new ResultDto 
             {             
-                IsSuccess = result == 0 ? false: true, 
+                IsSuccess = result != 0, 
                 Message= "Payment Recorded Successfully", Keys = new Dictionary<string, string>
                 {
                     { "Id", command.Keys["id"] }

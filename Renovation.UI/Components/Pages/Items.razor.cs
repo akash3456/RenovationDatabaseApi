@@ -23,10 +23,8 @@ namespace Renovation.UI.Components.Pages
         public PaymentType selectedPayment;
         private bool showModal;
         private bool labourModal;
-
         private bool paymentHistoryModal;
         private bool showToast = false;
-
         private bool markPaidModel;
 
         private string baseUrl = string.Empty;
@@ -48,7 +46,7 @@ namespace Renovation.UI.Components.Pages
             if (readContent?.resultSet != null)
             {
                 Source =
-                    readContent.resultSet.Values.Select(q => new ItemListViewModel
+                    [.. readContent.resultSet.Values.Select(q => new ItemListViewModel
                     {
                         Description = q.Keys["description"],
                         ItemId = q.Keys.TryGetValue("itemId", out var itemResult) ? itemResult : null,
@@ -60,12 +58,12 @@ namespace Renovation.UI.Components.Pages
                         roomType = Enum.Parse<RoomType>(q.Keys["roomType"]),
                         TotalPaid = double.Parse(q.Keys["totalPaid"]),
                         MarkAsFullyPaid = q.Keys.TryGetValue("fullyPaid", out var fullyPaid) &&
-                        bool.TryParse(fullyPaid, out var parsedFullyPaid) ? parsedFullyPaid : false
-                    }).ToList();
+                        bool.TryParse(fullyPaid, out var parsedFullyPaid) && parsedFullyPaid
+                    })];
             }
             else
             {
-                Source = new List<ItemListViewModel> { };
+                Source = [];
             }
         }
 
@@ -113,7 +111,7 @@ namespace Renovation.UI.Components.Pages
                 try
                 {
                     Source =
-                        readContent.resultSet.Values.Select(q => new ItemListViewModel
+                        [.. readContent.resultSet.Values.Select(q => new ItemListViewModel
                         {
                             Description = q.Keys["description"],
                             ItemId = q.Keys.ContainsKey("itemId") ? q.Keys["itemId"] : null,
@@ -124,17 +122,16 @@ namespace Renovation.UI.Components.Pages
                             PaymentType = !q.Keys.ContainsKey("itemId") ? PaymentType.Labour : PaymentType.Material,
                             roomType = Enum.Parse<RoomType>(q.Keys["roomType"]),
                             TotalPaid = double.Parse(q.Keys["totalPaid"])
-                        }).ToList();
+                        })];
                 }
                 catch (Exception oException)
                 {
                     Console.WriteLine(oException.Message);
                 }
-
             }
             else
             {
-                Source = new List<ItemListViewModel> { };
+                Source = [];
             }
         }
 
@@ -163,15 +160,14 @@ namespace Renovation.UI.Components.Pages
             if (labourModal) return;
 
             labourModal = true;
-
             PaymentFormModel.paymentType = PaymentType.Labour;
+            PaymentFormModel.LabourJobId = Guid.Parse(context?.LabourJobId ?? Guid.NewGuid().ToString());
 
             await InvokeAsync(StateHasChanged);
         }
         private async Task HandleSubmit()
         {
             Guid newLabourJobId;
-
             if (SelectedListViewModel?.ItemId == null)
             {
                 newLabourJobId = Guid.NewGuid();
@@ -221,15 +217,17 @@ namespace Renovation.UI.Components.Pages
                         PaymentType = PaymentType.Labour.ToString("G"),
                         RoomId = (int)PaymentFormModel.roomType,
                         AgreedCost = PaymentFormModel.AgreedCost,
-                        LabourJobId = Guid.NewGuid() // Generate a new GUID for LabourJobId
+                        LabourJobId = PaymentFormModel.LabourJobId
                     });
 
                     var jsonString = new StringContent(jsonToSend, new MediaTypeHeaderValue("application/json"));
 
-                    var RequestMessage = new HttpRequestMessage();
-                    RequestMessage.RequestUri = new Uri($"{baseUrl}api/renovation/add-payment");
-                    RequestMessage.Content = jsonString;
-                    RequestMessage.Method = HttpMethod.Post;
+                    var RequestMessage = new HttpRequestMessage
+                    {
+                        RequestUri = new Uri($"{baseUrl}api/renovation/add-payment"),
+                        Content = jsonString,
+                        Method = HttpMethod.Post
+                    };
 
                     var makeRequest = await oclient.SendAsync(RequestMessage, new CancellationToken());
                     makeRequest.EnsureSuccessStatusCode();

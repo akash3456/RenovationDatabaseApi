@@ -1,0 +1,30 @@
+﻿@using Renovation.UI.Controls.Datagrid
+@using Renovation.UI.Components.Pages.Models.Enums
+@using Renovation.UI.Components.Pages.Shared
+
+<fieldset class="border p-3">
+    <legend style="min-width:0" class="float-none w-auto px-2">Payment History</legend>
+    @if(isLoading)
+    {
+        <div class="alert alert-danger" role="alert">
+            Loading payment history
+        </div>
+    }
+    else
+    {
+        <div style="max-width:100%; overflow-x:auto;">
+        <DataGrid TItem="Models.PaymentHistory" Items="Source">
+            <DataGridColumn TItem="Models.PaymentHistory" Title="Id" Field="@(p=>p.PaymentId.Substring(0,8))"></DataGridColumn>
+            <DataGridColumn TItem="Models.PaymentHistory" Title="Description" Field="@(p=>p.Description)"></DataGridColumn>
+            <DataGridColumn TItem="Models.PaymentHistory" Title="Room Type">
+                <Template Context="context">
+                    <RoomBadge RoomType="context.RoomType"></RoomBadge>
+                </Template>
+            </DataGridColumn>
+            <DataGridColumn TItem="Models.PaymentHistory" Title="Fully Paid" Field="@(p => p.FullyPaid)"></DataGridColumn>
+            <DataGridColumn TItem="Models.PaymentHistory" Title="Payment Date" Field="@(p=>p.PaymentDate)"></DataGridColumn>
+        </DataGrid>
+        </div>
+    }
+</fieldset>
+

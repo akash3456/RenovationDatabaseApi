@@ -8,15 +8,11 @@ using System.Data;
 
 namespace RenovationDatabaseApi.Queries
 {
-    public class GetPaymentSummariesQueryHandler : ISQLQueryHandler
+    public class GetPaymentSummariesQueryHandler(RenovationDbContext Db) : ISQLQueryHandler
     {
-        private readonly RenovationDbContext _dbContext;
+        private readonly RenovationDbContext _dbContext = Db;
         public string Name { get; set; } = nameof(GetPaymentSummariesQueryHandler);
         public DateTime QueryDate { get; set; } = DateTime.UtcNow;
-        public GetPaymentSummariesQueryHandler(RenovationDbContext Db)
-        {
-            _dbContext = Db;
-        }
 
         public async Task<ResultDto> Handle(QueryModel queryModel)
         {
@@ -73,7 +69,7 @@ namespace RenovationDatabaseApi.Queries
                     Message = ex.Message
                 };
             }
-            return dictionaryCollection.Count() > 0 ? new ResultDto
+            return dictionaryCollection.Count > 0 ? new ResultDto
             {
                 IsSuccess = true,
                 resultSet = dictionaryCollection,

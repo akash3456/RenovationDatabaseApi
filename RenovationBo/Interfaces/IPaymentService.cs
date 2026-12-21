@@ -1,4 +1,5 @@
-﻿using RenovationDatabaseApi.Models;
+﻿using PortableCode.Models;
+using RenovationDatabaseApi.Models;
 
 namespace RenovationBo.Interfaces
 {
@@ -7,5 +8,7 @@ namespace RenovationBo.Interfaces
         Task<bool> AddPaymentInfo(Payment request, CancellationToken cancellationToken);
 
         Task<bool> MarkLabourPaymentFullyPaid(string labourJobId, CancellationToken cancellationToken);
+
+        Task<ResultDto> GetPaymentHistory(string labourJobId, CancellationToken cancellationToken);
     }
 }

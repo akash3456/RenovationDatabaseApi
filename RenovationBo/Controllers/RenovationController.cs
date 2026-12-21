@@ -7,7 +7,7 @@ namespace RenovationBo.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    public class RenovationController(IItemService itemService, 
+    public class RenovationController(IItemService itemService,
         IPaymentService paymentService) : ControllerBase
     {
         private readonly IItemService _itemService = itemService;
@@ -15,11 +15,11 @@ namespace RenovationBo.Controllers
 
         [HttpPost("add-item")]
         public async Task<IActionResult> AddItemAsync(
-            [FromBody] RenovationDatabaseApi.Models.Item request, 
+            [FromBody] RenovationDatabaseApi.Models.Item request,
             CancellationToken cancellationToken)
         {
             if (request == null)
-                return BadRequest("Item request cannot be null.");            
+                return BadRequest("Item request cannot be null.");
             bool result = await _itemService.AddItemAsync(request, cancellationToken);
             if (result)
                 return Ok("Item added successfully.");
@@ -36,11 +36,11 @@ namespace RenovationBo.Controllers
             if (result)
                 return Ok("Payment recorded successfully");
             else
-                return StatusCode(StatusCodes.Status500InternalServerError,"Failed to add payment.");
+                return StatusCode(StatusCodes.Status500InternalServerError, "Failed to add payment.");
         }
 
         [HttpDelete("remove-item")]
-        public Task<IActionResult> Remove(Guid Id) 
+        public Task<IActionResult> Remove(Guid Id)
         {
             return null;
         }
@@ -56,10 +56,10 @@ namespace RenovationBo.Controllers
         }
 
         [HttpGet("payment-summary")]
-        public async Task<IActionResult> GetPaymentSummary(CancellationToken cancellationToken, [FromQuery] int? RoomId = null) {
-
+        public async Task<IActionResult> GetPaymentSummary(CancellationToken cancellationToken, [FromQuery] int? RoomId = null)
+        {
             //action to return products and the totals of those products and the payment
-            var paymentItems = await _itemService.GetPaymentSummary(CommandName.GetPaymentSummariesQueryHandler, cancellationToken,RoomId);
+            var paymentItems = await _itemService.GetPaymentSummary(CommandName.GetPaymentSummariesQueryHandler, cancellationToken, RoomId);
             if (paymentItems != null)
                 return Ok(paymentItems);
             else
@@ -76,6 +76,19 @@ namespace RenovationBo.Controllers
                 return Ok("Labour Job marked as Fully Paid");
             else
                 return StatusCode(StatusCodes.Status500InternalServerError, "Failed to mark Labour Job as Fully Paid.");
+        }
+
+        //need a payment history endpoint here to wire it up. 
+        [HttpGet("get-payment-history")]
+        public async Task<IActionResult> PaymentHistory(Guid LabourJobId, CancellationToken cancellationToken)
+        {
+            var result = await _paymentService.GetPaymentHistory(LabourJobId.ToString(), cancellationToken);
+            if (result.IsSuccess)
+            {
+                return Ok(result);
+            }
+            else
+                return StatusCode(StatusCodes.Status500InternalServerError);
         }
     }
 }

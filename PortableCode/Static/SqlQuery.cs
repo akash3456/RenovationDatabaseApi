@@ -6,6 +6,8 @@ namespace PortableCode.Static
 {
     public static class SqlQuery
     {
+        public const string GetPaymentHistory = "SELECT * FROM LabourJobs t inner join Payments payments on t.Id = payments.LabourJobId where t.Id = @LabourJobId";
+
         public const string EventAuditInsert =
             "INSERT INTO Events(AuditId, EventId, EventName, DateStarted, DateUpdated, Status, ErrorMessage)" +
             "VALUES(@AuditId, @EventId, @EventName, @DateStarted, @DateUpdated, @Status, @ErrorMessage)";
@@ -22,6 +24,8 @@ namespace PortableCode.Static
 
         public const string AddLabourJob = "INSERT INTO LabourJobs(Id,Description,RoomId, FullyPaid, CreatedAt, AgreedCost)" +
             "VALUES(@Id, @Description,@RoomId, @FullyPaid,@CreatedAt, @AgreedCost)";
+
+        public const string ReadLabourJob = "select CAST(CASE WHEN EXISTS(select 1 from LabourJobs t where t.Id = @LabourJobId) THEN 1 ELSE 0 END as BIT)\r\n";
 
         public const string RoomSpendingSelect = "select COALESCE((select sum(i.price * i.quantity) FROM DBO.Items" +
                 " as I where i.RoomType = @roomId\r\n),0) as ItemTotal,\r\n" +

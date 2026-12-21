@@ -1,0 +1,29 @@
+﻿@using Renovation.UI.Components.Pages.Models.Enums
+
+@switch (RoomType)
+{
+    case RoomType.Bathroom:
+        <span class="badge rounded-pill text-bg-secondary">@RoomType.Bathroom</span>
+        break;
+    case RoomType.MasterBedroom:
+        <span class="badge rounded-pill" style="background-color:#618190; color:white">@RoomType.MasterBedroom</span>
+        break;
+    case RoomType.Porch:
+        <span class="badge text-bg-success">@RoomType.Porch</span>
+        break;
+    case RoomType.LivingRoom:
+        <span class="badge rounded-pill text-bg-dark">@RoomType.LivingRoom</span>
+        break;
+    case RoomType.SecondaryBedroom:
+        <span class="badge text-bg-light">@RoomType.SecondaryBedroom</span>
+        break;
+    case RoomType.ThirdBedroom:
+        <span class="badge rounded-pill text-bg-primary">@RoomType.ThirdBedroom</span>
+        break;
+    case RoomType.Kitchen:
+        <span class="badge rounded-pill text-bg-warning">@RoomType.Kitchen</span>
+        break;
+    case RoomType.Garden:
+        <span class="badge rounded-pill text-bg-info">@RoomType.Garden</span>
+        break;
+}

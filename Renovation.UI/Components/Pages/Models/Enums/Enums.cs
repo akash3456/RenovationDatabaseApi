@@ -12,6 +12,14 @@
         Garden
     }
 
+    public enum ModalSize
+    {
+        Small,
+        Default,
+        Large,
+        ExtraLarge
+    }
+
     public enum PaymentType
     {
         Material,
