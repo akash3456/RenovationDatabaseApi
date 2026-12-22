@@ -9,13 +9,13 @@
         <tr>
             @foreach (var column in Columns)
             {
-                <th>@column.Title</th>
+                <th @onclick="() => SortBy(column)">@column.Title</th>
             }
         </tr>
     </thead>
 
     <tbody>
-        @foreach (var item in Items)
+        @foreach (var item in SortedItems)
         {
             var canClick = RowClicked.HasDelegate && (IsRowClickable?.Invoke(item) ?? true);
             var rowClass = RowClass?.Invoke(item);

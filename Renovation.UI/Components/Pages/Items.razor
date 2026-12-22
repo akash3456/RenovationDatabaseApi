@@ -93,7 +93,7 @@ else
         </DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Description" Field="@(p => p.Description)"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Total Paid" Field="@(p => p.TotalPaid.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")))"></DataGridColumn>
-        <DataGridColumn TItem="ItemListViewModel" Title="Item Total" Field="@(p => p.ItemTotal.HasValue ? p.ItemTotal.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")) : "-")"></DataGridColumn>
+        <DataGridColumn Sortable="true" SortBy="@(p=>p.ItemTotal)" TItem="ItemListViewModel" Title="Item Total" Field="@(p => p.ItemTotal.HasValue ? p.ItemTotal.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")) : "-")"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Agreed Cost" Field="@(p => p.AgreedCost.HasValue ? p.AgreedCost.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")) : "-")"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Payment Type">
             <Template>
@@ -146,7 +146,6 @@ else
             </Template>
         </DataGridColumn>
     </DataGrid>
-
     <Modal @bind-Visible="@labourModal">
         <EditForm FormName="MakeLabourPayment" Model="PaymentFormModel" OnValidSubmit="HandleSubmit">
             <fieldset class="border p-3">
@@ -219,14 +218,13 @@ else
                                                                                                  </fieldset>
                                                                                              </EditForm>
                                                                                          </Modal>
-
-<Renovation.UI.Components.Pages.Modals.Modal @bind-Visible="@markPaidModel">
-    <EditForm FormName="markFullyPaid" Model="SelectedListViewModel" OnValidSubmit="SubmitPayment">
-        <fieldset class="border p-3">
-            <legend class="float-none w-auto px-2">Mark as Paid</legend>
-            <div class="mb-3">
-                <div class="small text-secondary">Amount to pay</div>
-                <div class="fs-4 fw-bold">
+                                                                                         <Modal @bind-Visible="@markPaidModel">
+                                                                                             <EditForm FormName="markFullyPaid" Model="SelectedListViewModel" OnValidSubmit="SubmitPayment">
+                                                                                                 <fieldset class="border p-3">
+                                                                                                     <legend class="float-none w-auto px-2">Mark as Paid</legend>
+                                                                                                     <div class="mb-3">
+                                                                                                         <div class="small text-secondary">Amount to pay</div>
+                                                                                                         <div class="fs-4 fw-bold">
                     @(
                                         SelectedListViewModel?.AmountToPay.HasValue == true
                                         ? SelectedListViewModel.AmountToPay.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB"))
@@ -245,15 +243,13 @@ else
                 </div>
             </fieldset>
         </EditForm>
-    </Renovation.UI.Components.Pages.Modals.Modal>
-
+    </Modal>
     <Modal Size="ModalSize.Large" @bind-Visible="@paymentHistoryModal">
-        @if (SelectedListViewModel?.LabourJobId != null)
+    @if (SelectedListViewModel?.LabourJobId != null)
         {
             <PaymentHistory LabourJobId="@(SelectedListViewModel?.LabourJobId)"></PaymentHistory>
         }
     </Modal>
-
     <ToastComponent Visible="@showToast" VisibleChanged="OnToastChanged">
         <h3>Payment Submitted Successfully</h3>
     </ToastComponent>

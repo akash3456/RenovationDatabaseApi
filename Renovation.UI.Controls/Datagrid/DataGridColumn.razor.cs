@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Linq.Expressions;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -23,7 +24,13 @@ namespace Renovation.UI.Controls.Datagrid
         //render fragment is a chunk of UI. 
         [Parameter] public RenderFragment<TItem> Template { get; set; }
 
-        internal bool SortDescending { get; set; }
+        internal bool SortDescending { get; set; } = false;
+
+        //build the expression tree here then execute it on the method. 
+        [Parameter]
+        public Expression<Func<TItem, object>>? SortBy { get; set; }
+        
+        //add expressions for other sorts of filters. 
 
         protected override void OnInitialized()
         {
