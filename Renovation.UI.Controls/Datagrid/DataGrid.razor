@@ -4,42 +4,44 @@
     @ChildContent
 </CascadingValue>
 
-<table class="table table-bordered">
-    <thead>
-        <tr>
-            @foreach (var column in Columns)
-            {
-                <th @onclick="() => SortBy(column)">@column.Title</th>
-            }
-        </tr>
-    </thead>
-
-    <tbody>
-        @foreach (var item in SortedItems)
-        {
-            var canClick = RowClicked.HasDelegate && (IsRowClickable?.Invoke(item) ?? true);
-            var rowClass = RowClass?.Invoke(item);
-            <tr @onclick="() => HandleRowClick(item, canClick)" class="@rowClass @canClick">
-                @foreach (var col in Columns)
+<div class="wrapper">
+    <table class="table table-bordered mb-0">
+        <thead>
+            <tr>
+                @foreach (var column in Columns)
                 {
-                    @if (col.Template is not null)
+                    <th @onclick="() => SortBy(column)">@column.Title</th>
+                }
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in SortedItems)
+            {
+                var canClick = RowClicked.HasDelegate && (IsRowClickable?.Invoke(item) ?? true);
+                var rowClass = RowClass?.Invoke(item);
+                <tr @onclick="() => HandleRowClick(item, canClick)" class="@rowClass @canClick">
+                    @foreach (var col in Columns)
                     {
-                        <td>@col.Template(item)</td>
-                    }
-                    else
-                    {
-                        var getResult = col.Field(item);
-                        if (getResult is MarkupString markup)
+                        @if (col.Template is not null)
                         {
-                            <td>@((MarkupString)markup.Value)</td>
+                            <td>@col.Template(item)</td>
                         }
                         else
                         {
-                            <td>@col.Field(item)</td>
+                            var getResult = col.Field(item);
+                            if (getResult is MarkupString markup)
+                            {
+                                <td>@((MarkupString)markup.Value)</td>
+                            }
+                            else
+                            {
+                                <td>@col.Field(item)</td>
+                            }
                         }
                     }
-                }
-            </tr>
-        }
-    </tbody>
-</table>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

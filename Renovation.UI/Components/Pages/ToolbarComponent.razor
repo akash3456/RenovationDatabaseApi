@@ -1,0 +1,36 @@
+﻿@using Renovation.UI.Controls.Datagrid.EventArgs
+
+<div class="mb-3 d-flex">
+    <div>
+        <label @onclick="ClearFilters" class="input-group-text" for="unpaid">Filters</label>
+    </div>
+    <div>
+        <InputSelect id="unpaid" @bind-Value="selectedPaid" @bind-Value:after="() => OnFilterChanged.InvokeAsync(new SelectionFilterChanged { propertyName = nameof(ItemListViewModel.MarkAsFullyPaid), SelectedEnum = selectedPaid })" class="form-select mb-3" style="width:200px;">
+            @foreach (var paidOptions in Enum.GetValues<PaidStatus>())
+            {
+                <option value="@paidOptions">@paidOptions</option>
+            }
+        </InputSelect>
+    </div>
+    <div>
+        <InputSelect id="costFilter" @bind-Value="selectedCostFilters" @bind-Value:after="() => OnFilterChanged.InvokeAsync(new SelectionFilterChanged { propertyName = nameof(ItemListViewModel.TotalPaid), 
+        SelectedEnum = selectedCostFilters, 
+        label = selectedCostFilters.GetDisplayAttribute() })" class="form-select mb-3" style="width:200px;">
+            <option value="null">Select Cost Filter</option>
+            @foreach (var costFilters in Enum.GetValues<CostFilters>())
+            {
+                <option value="@costFilters">@costFilters.GetDisplayAttribute()</option>
+            }
+        </InputSelect>
+    </div>
+    <div>
+        <InputSelect id="paymentFilter" @bind-Value="selectedPaymentType" @bind-Value:after="() => OnFilterChanged.InvokeAsync(new SelectionFilterChanged{ propertyName = nameof(ItemListViewModel.PaymentType), SelectedEnum = selectedPaymentType })" class="form-select mb-3" style="width:200px;">
+            <option value="null">Select Payment Type</option>
+            @foreach (var paymentTypes in Enum.GetValues<PaymentType>())
+            {
+                <option value="@paymentTypes">@paymentTypes.GetDisplayAttribute()</option>
+            }
+        </InputSelect>
+    </div>
+</div>
+

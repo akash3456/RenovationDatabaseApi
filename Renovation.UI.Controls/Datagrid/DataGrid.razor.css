@@ -7,3 +7,9 @@ tr:hover > td {background-color:blueviolet; cursor:pointer;}
 tr:hover > th {cursor:pointer;} 
 
 th:hover {background-color:cornflowerblue;}
+
+.wrapper
+{
+    overflow:hidden;
+    border-radius:12px;
+}

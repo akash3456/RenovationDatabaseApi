@@ -46,13 +46,13 @@ namespace Renovation.UI.Components.Pages.Models
             {
                 return
                     ItemTotal.HasValue && ItemTotal == TotalPaid ||
-                    (MarkAsFullyPaid == true);
+                    (MarkAsFullyPaid ==  PaidStatus.Paid);
             }
         }
 
-        private bool _markAsFullyPaid;
+        private PaidStatus _markAsFullyPaid;
 
-        public bool MarkAsFullyPaid
+        public PaidStatus MarkAsFullyPaid
         {
             get => _markAsFullyPaid;
             set

@@ -4,13 +4,17 @@ using Newtonsoft.Json;
 using PortableCode.Models;
 using Renovation.UI.Components.Pages.Models;
 using Renovation.UI.Components.Pages.Models.Enums;
+using Renovation.UI.Components.Pages.Specifications;
+using Renovation.UI.Controls.Datagrid.EventArgs;
 using System.Net.Http.Headers;
-using System.Threading.Tasks;
 
 namespace Renovation.UI.Components.Pages
 {
     public partial class Items : ComponentBase
     {
+        private FilterChangedEventArgs<ItemListViewModel>? selectedFilter = 
+            new FilterChangedEventArgs<ItemListViewModel>();
+
         public List<ItemListViewModel> Source = [];
 
         public ItemListViewModel? SelectedListViewModel = new();
@@ -18,7 +22,8 @@ namespace Renovation.UI.Components.Pages
         public PaymentFormModel PaymentFormModel = new();
         [Inject] public HttpClient oclient { get; set; }
         [Inject] public IConfiguration _config { get; set; }
-        [Inject] public required IMediator _eventPublisher { get; set; }
+        [Inject] public required IMediator _eventPublisher { get; set; }        
+
         public RoomType? selectedRoom;
         public PaymentType selectedPayment;
         private bool showModal;
@@ -57,8 +62,7 @@ namespace Renovation.UI.Components.Pages
                         PaymentType = itemResult == null ? PaymentType.Labour : PaymentType.Material,
                         roomType = Enum.Parse<RoomType>(q.Keys["roomType"]),
                         TotalPaid = double.Parse(q.Keys["totalPaid"]),
-                        MarkAsFullyPaid = q.Keys.TryGetValue("fullyPaid", out var fullyPaid) &&
-                        bool.TryParse(fullyPaid, out var parsedFullyPaid) && parsedFullyPaid
+                        MarkAsFullyPaid = q.Keys.TryGetValue("fullyPaid", out var value) && bool.TryParse(value, out bool fullyPaid) ? (fullyPaid ? PaidStatus.Paid : PaidStatus.Unpaid):PaidStatus.All
                     })];
             }
             else
@@ -288,6 +292,24 @@ namespace Renovation.UI.Components.Pages
             SelectedListViewModel = item;
             paymentHistoryModal = true;
             StateHasChanged();
+        }
+
+        private void FilterChanged(SelectionFilterChanged args)
+        {
+            if(args?.SelectedEnum?.GetType().Name == "PaymentType")
+            {
+                var specification = new PaymentTypeSpecification((PaymentType)args.SelectedEnum);
+                selectedFilter.SelectedEnum = args.SelectedEnum;
+                selectedFilter.Expression = specification.ToExpression();
+            }
+            else
+            {
+                var specification = new CostFilterTypeSpecification((CostFilters)args?.SelectedEnum);
+                selectedFilter.SelectedEnum = args.SelectedEnum;
+                selectedFilter.propertyName = args.propertyName;
+                selectedFilter.label = args.label;
+                selectedFilter.Expression = specification.ToExpression();
+            }
         }
 
         private async Task SubmitPayment()

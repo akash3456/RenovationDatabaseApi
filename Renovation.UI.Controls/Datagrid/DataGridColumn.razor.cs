@@ -29,8 +29,10 @@ namespace Renovation.UI.Controls.Datagrid
         //build the expression tree here then execute it on the method. 
         [Parameter]
         public Expression<Func<TItem, object>>? SortBy { get; set; }
-        
+
         //add expressions for other sorts of filters. 
+        [Parameter]
+        public Expression<Func<TItem, bool>>? FilterBy { get; set; }
 
         protected override void OnInitialized()
         {
