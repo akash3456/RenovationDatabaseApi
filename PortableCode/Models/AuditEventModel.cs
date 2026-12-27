@@ -10,7 +10,7 @@ namespace PortableCode.Models
     {
         public Guid EventId { get; set; }
 
-        public string EventName { get; set; }
+        public string EventName { get; set; } = null;
 
         public DateTime DateStarted { get; set; }
 

@@ -45,7 +45,7 @@ namespace Renovation.UI.Components.Pages.Models
             get
             {
                 return
-                    ItemTotal.HasValue && ItemTotal == TotalPaid ||
+                    ItemTotal > 0.00 && ItemTotal == TotalPaid ||
                     (MarkAsFullyPaid ==  PaidStatus.Paid);
             }
         }

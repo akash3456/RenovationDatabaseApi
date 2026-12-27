@@ -27,9 +27,9 @@ namespace Renovation.UI.Components.Pages
         private void ClearFilters(Microsoft.AspNetCore.Components.Web.MouseEventArgs args)
         {
             //reset the filters.
-            if (selectedCostFilters != null)
+            if (selectedPaid != null)
             {
-                
+                selectedPaid = PaidStatus.All;
             }
         }
     }
