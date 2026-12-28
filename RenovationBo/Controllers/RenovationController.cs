@@ -2,16 +2,19 @@
 using Microsoft.AspNetCore.Mvc;
 using PortableCode.Models;
 using RenovationBo.Interfaces;
+using RenovationDatabaseApi.Models;
 
 namespace RenovationBo.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
     public class RenovationController(IItemService itemService,
-        IPaymentService paymentService) : ControllerBase
+        IPaymentService paymentService,
+        IContractService contractService) : ControllerBase
     {
         private readonly IItemService _itemService = itemService;
         private readonly IPaymentService _paymentService = paymentService;
+        private readonly IContractService _contractService = contractService;
 
         [HttpPost("add-item")]
         public async Task<IActionResult> AddItemAsync(
@@ -25,6 +28,20 @@ namespace RenovationBo.Controllers
                 return Ok("Item added successfully.");
             else
                 return StatusCode(StatusCodes.Status500InternalServerError, "Failed to add item.");
+        }
+
+        [HttpPost("add-contract")]
+        public async Task<IActionResult> AddContractAsync([FromBody]Contract request, 
+            CancellationToken cancellationToken)
+        {
+            if (request == null)
+                return BadRequest("Contract request cannot be null");
+
+            var result = await _contractService.AddContract(request,cancellationToken);
+
+            if (result.Invoke())
+                return Ok();
+            return BadRequest();            
         }
 
         [HttpPost("add-payment")]

@@ -30,10 +30,6 @@ namespace Renovation.UI.Controls.Datagrid
         [Parameter]
         public Expression<Func<TItem, object>>? SortBy { get; set; }
 
-        //add expressions for other sorts of filters. 
-        [Parameter]
-        public Expression<Func<TItem, bool>>? FilterBy { get; set; }
-
         protected override void OnInitialized()
         {
             Owner.AddColumn(this);

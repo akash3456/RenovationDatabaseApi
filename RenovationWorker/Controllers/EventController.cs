@@ -22,6 +22,7 @@ namespace RenovationWorker.Controllers
         [Topic("pubsub", EventTopicNames.ItemUpdated)]
         [Topic("pubsub", EventTopicNames.ItemPaymentRecorded)]
         [Topic("pubsub", EventTopicNames.LabourJobFullyPaid)]
+        [Topic("pubsub",EventTopicNames.ContractCreated)]
         [HttpPost("/events")]
         public async Task<IActionResult> Post([FromBody] EventModel @eventData, CancellationToken cancellationToken)
         {

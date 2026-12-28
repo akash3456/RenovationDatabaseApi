@@ -1,6 +1,7 @@
 using PortableCode.Interfaces;
 using RenovationWorker.EventHandlers;
 using RenovationWorker.Factories;
+using RenovationWorker.Features.Contracts;
 using RenovationWorker.Features.Items;
 using RenovationWorker.Features.Payments;
 using RenovationWorker.Interfaces;
@@ -44,6 +45,12 @@ builder.Services.AddHttpClient<ItemPaymentRecordedOperation>(
 {
     client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"]
         ?? throw new InvalidOperationException("Database Url is missing"));
+});
+
+builder.Services.AddHttpClient<AddContractOperation>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"] ??
+        throw new InvalidOperationException("Database Url is missing"));
 });
 
 builder.Services.AddControllers().AddDapr();

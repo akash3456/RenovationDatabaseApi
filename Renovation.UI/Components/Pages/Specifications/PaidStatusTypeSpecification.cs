@@ -19,7 +19,7 @@ namespace Renovation.UI.Components.Pages.Specifications
         {
             return _paidStatus switch
             {
-                PaidStatus.All => item => true,
+                PaidStatus.All => item => item.IsFullyPaid == true || !item.IsFullyPaid,
                 PaidStatus.Paid => c => c.IsFullyPaid,
                 PaidStatus.Unpaid => c => !c.IsFullyPaid,
             };

@@ -5,6 +5,7 @@ using PortableCode.Models;
 using Renovation.UI.Components.Pages.Models;
 using Renovation.UI.Components.Pages.Models.Enums;
 using Renovation.UI.Components.Pages.Specifications;
+using Renovation.UI.Components.Pages.Specifications.Interfaces;
 using Renovation.UI.Controls.Datagrid.EventArgs;
 using System.Net.Http.Headers;
 
@@ -302,13 +303,25 @@ namespace Renovation.UI.Components.Pages
                 selectedFilter.SelectedEnum = args.SelectedEnum;
                 selectedFilter.Expression = specification.ToExpression();
             }
-            else
+
+            if(args?.SelectedEnum?.GetType().Name == "CostFilters")
             {
                 var specification = new CostFilterTypeSpecification((CostFilters)args?.SelectedEnum);
                 selectedFilter.SelectedEnum = args.SelectedEnum;
                 selectedFilter.propertyName = args.propertyName;
                 selectedFilter.label = args.label;
+
                 selectedFilter.Expression = specification.ToExpression();
+            }
+
+            if(args?.SelectedEnum.GetType().Name == "PaidStatus")
+            {
+                var spec = new PaidStatusTypeSpecification((PaidStatus)args.SelectedEnum);
+                selectedFilter.SelectedEnum = args.SelectedEnum;
+                selectedFilter.propertyName = args.propertyName;
+                selectedFilter.label = args.label;
+
+                selectedFilter.Expression = spec.ToExpression();
             }
         }
 

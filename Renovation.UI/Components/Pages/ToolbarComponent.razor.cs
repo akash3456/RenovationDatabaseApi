@@ -13,18 +13,12 @@ namespace Renovation.UI.Components.Pages
         public CostFilters? selectedCostFilters;
 
         public PaymentType? selectedPaymentType;
-
-        [Parameter]
-        public Expression<Func<ItemListViewModel, bool>>? Criteria { get; set; }
-
         //need some form of event callback here i reckon here. 
 
         [Parameter]
         public EventCallback<SelectionFilterChanged> OnFilterChanged { get; set; }
 
-
-
-        private void ClearFilters(Microsoft.AspNetCore.Components.Web.MouseEventArgs args)
+        private void ClearFilters()
         {
             //reset the filters.
             if (selectedPaid != null)

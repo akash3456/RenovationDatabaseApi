@@ -9,7 +9,7 @@ namespace PortableCode.Models
         public const string ItemDeleted = "ItemDeleted";
         public const string ItemPaymentRecorded = "ItemPaymentRecorded";
         public const string LabourPaymentRecorded = "LabourPaymentRecorded";
-
+        public const string ContractCreated = "ContractCreated";
         public const string LabourJobFullyPaid = "LabourJobFullyPaid";
 
         public const string AuditEventStarted = "AuditEventStarted";

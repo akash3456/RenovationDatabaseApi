@@ -21,6 +21,7 @@ builder.Services.AddHttpClient<IPaymentService,PaymentService>(c =>
 
 builder.Services.AddTransient<IItemService,ItemService>();
 builder.Services.AddTransient<IItemEventPublisher, ItemEventPublisher>();
+builder.Services.AddTransient<IContractCreatedEventPublisher, ContractCreatedEventPublisher>();
 builder.Services.AddTransient<IPaymentItemRecordedEventPublisher, ItemPaymentRecordedEventPublisher>();
 //builder.WebHost.UseUrls("http://0.0.0.0:8080");
 var app = builder.Build();

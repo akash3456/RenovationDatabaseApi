@@ -14,6 +14,7 @@ namespace PortableCode.Models
         public const string ItemPaymentRecorded = "renovation.item.paymentrecorded";
 
         public const string LabourJobFullyPaid = "renovation.labourjob.paid";
+        public const string ContractCreated = "renovation.contract.created";
 
         public const string SupplierCreated = "renovation.supplier.created";
 

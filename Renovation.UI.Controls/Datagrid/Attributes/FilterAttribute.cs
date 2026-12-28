@@ -19,7 +19,7 @@ namespace Renovation.UI.Controls.Datagrid.Attributes
             Threshold = threshold;
         }
 
-        public FilterAttribute(int[] thresholds, OperatorEnum[] operators)
+        public FilterAttribute(OperatorEnum[] operators, int[] thresholds)
         {
             operatorEnums = operators;
             Thresholds = thresholds;

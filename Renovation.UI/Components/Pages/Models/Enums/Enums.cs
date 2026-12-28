@@ -29,11 +29,11 @@ namespace Renovation.UI.Components.Pages.Models.Enums
         LessThan50,
 
         [Description("£50.00 - £100.00")]
-        [Filter([50,100], [OperatorEnum.GreaterThan, OperatorEnum.LessThanOrEqual])]        
+        [Filter([OperatorEnum.GreaterThan, OperatorEnum.LessThanOrEqual], [50,100])]        
         FiftyToUnder100,
 
         [Description("£100.00 - £500.00")]
-        [Filter([100,500],[OperatorEnum.GreaterThan,OperatorEnum.LessThanOrEqual])]
+        [Filter([OperatorEnum.GreaterThan, OperatorEnum.LessThanOrEqual], [100,500])]
         HundredToUnder500
     }
 
