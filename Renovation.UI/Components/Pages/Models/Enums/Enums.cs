@@ -45,6 +45,12 @@ namespace Renovation.UI.Components.Pages.Models.Enums
         ExtraLarge
     }
 
+    public enum ContractType
+    {
+        WindowsAndDoors = 1,
+        WindowsOnly = 2
+    }
+
     public enum PaymentType
     {
         [Description("Material")]

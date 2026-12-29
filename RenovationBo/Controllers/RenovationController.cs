@@ -31,17 +31,17 @@ namespace RenovationBo.Controllers
         }
 
         [HttpPost("add-contract")]
-        public async Task<IActionResult> AddContractAsync([FromBody]Contract request, 
+        public async Task<IActionResult> AddContractAsync([FromBody] Contract request,
             CancellationToken cancellationToken)
         {
             if (request == null)
                 return BadRequest("Contract request cannot be null");
 
-            var result = await _contractService.AddContract(request,cancellationToken);
+            var result = await _contractService.AddContract(request, cancellationToken);
 
             if (result.Invoke())
                 return Ok();
-            return BadRequest();            
+            return BadRequest();
         }
 
         [HttpPost("add-payment")]
@@ -106,6 +106,13 @@ namespace RenovationBo.Controllers
             }
             else
                 return StatusCode(StatusCodes.Status500InternalServerError);
+        }
+
+        [HttpGet("get-contract-summaries")]
+        public async Task<IActionResult> ContractSummary(CancellationToken token)
+        {
+            var result = await _contractService.GetContractsAsync(token);
+            return Ok(result);
         }
     }
 }

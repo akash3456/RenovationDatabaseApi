@@ -15,7 +15,7 @@ namespace RenovationBo.Services
             {
                 Keys = new Dictionary<string, string>
                 {
-                    {"id", contract.Id.ToString()  },
+                    { "id", contract.Id.ToString()  },
                     { "description", contract.Description },
                     { "agreedContractPrice", contract.AgreedContractPrice.ToString() },
                     { "contractDate", contract.ContractDate.ToString() },
@@ -35,10 +35,12 @@ namespace RenovationBo.Services
             return () => succeeded;
         }
 
-        public Task<ResultDto> GetContractsAsync(CancellationToken token)
+        public async Task<ResultDto> GetContractsAsync(CancellationToken token)
         {
-            
-            throw new NotImplementedException();
+            var response = await oClient.GetAsync($"{oClient.BaseAddress}get-contracts",token);
+            response.EnsureSuccessStatusCode();
+            var readContent = await response.Content.ReadFromJsonAsync<ResultDto>(token);
+            return readContent ?? throw new NullReferenceException();
         }
     }
 }

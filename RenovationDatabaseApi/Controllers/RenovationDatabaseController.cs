@@ -145,5 +145,21 @@ namespace RenovationDatabaseApi.Controllers
                 return Ok(handleQuery);
             }
         }
+
+        [HttpGet("get-contracts")]
+        public async Task<IActionResult> GetContracts()
+        {
+            var getQueryHandler = _sQLQueryHandlerFactory.GetQueryHandler(nameof(GetContractsQueryHandler));
+            if (getQueryHandler == null)
+            {
+                return NotFound();
+            }
+            else
+            {
+                var handle = await getQueryHandler.Handle(new QueryModel { QueryName = string.Empty });
+                return Ok(handle);
+            }
+
+        }
     }
 }

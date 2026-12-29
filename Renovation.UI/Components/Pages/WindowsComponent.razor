@@ -3,12 +3,13 @@
 
 
 <div class="mb-3 d-flex gap-4">
-    <button class="btn btn-primary btn-danger">Update Payments</button>
+    <button @onclick="() => AddPayment()" class="btn btn-primary btn-danger">Add Payment</button>
+    <button @onclick="()=> AddContract()" class="btn btn-dark">Add Contract</button>
 </div>
 
 @if (Source.Count == 0)
 {
-    <p>No Contracts Found</p>
+    <p>No Contracts Paid</p>
 }
 else
 {
@@ -24,3 +25,48 @@ else
         @* <SpendSummaryCard AgreedContractPrice="@(AgreedContractPrice())" Balance="@()"></SpendSummaryCard> *@
     </div>
 }
+
+<Modal Size="ModalSize.Default" @bind-Visible="@showPaymentModal">
+   <EditForm FormName="submitPayment" Model="Item" OnValidSubmit="(HandleSubmit)">
+       <fieldset class="border p-3">
+           <legend class="float-none w-auto px-2">Make Payment</legend>
+           <DataAnnotationsValidator/>
+           <ValidationSummary/>
+
+           <div class="mb-3">
+               <label>Payment Date</label>
+               <InputDate class="form-control mb-3" @bind-Value="Item.paymentDate"></InputDate>
+           </div>
+
+           <div class="mb-3">
+               <label>Description</label>
+               <InputText class="form-control mb-3" @bind-Value="Item.Description"></InputText>
+           </div>
+
+           <div class="mb-3">
+               <label>Balance to Pay</label>
+               <InputNumber class="form-control mb-3" step="0.01" @bind-Value="Item.AmountPaid"></InputNumber>
+           </div>
+
+           <div class="mb-3">
+               <label>Contract Type</label>
+                <InputSelect class="form-select mb-3" style="width: 200px;" id="contractSelect" @bind-Value="SelectedContract">
+                    <option value="0">Select Contract Type</option>
+                    @foreach(var value in Enum.GetValues<ContractType>())
+                    {
+                        <option value="@value">@value</option>
+                    }
+                </InputSelect>
+           </div>
+
+           <div class="mb-3">
+               <button type="submit" class="btn btn-primary">Make Payment</button>
+           </div>
+       </fieldset>
+   </EditForm>
+</Modal>
+
+<Modal Size="ModalSize.Default" @bind-Visible="showAddContract">
+    
+    //place add contract here in case i need to add a contract and track the payments for it. 
+</Modal>
