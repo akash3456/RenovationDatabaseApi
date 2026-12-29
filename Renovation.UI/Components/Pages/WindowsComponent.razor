@@ -1,8 +1,26 @@
 ﻿@page "/windowsTracker"
+@using Renovation.UI.Components.Pages.Models
 
 
-
-<div>
-    //this will take in the windows and doors 
-    //bill and track all the payments that will be made. 
+<div class="mb-3 d-flex gap-4">
+    <button class="btn btn-primary btn-danger">Update Payments</button>
 </div>
+
+@if (Source.Count == 0)
+{
+    <p>No Contracts Found</p>
+}
+else
+{
+    <div>
+        <DataGrid TItem="WindowListViewModel" Items="Source">
+            <DataGridColumn TItem="WindowListViewModel" Title="Id" Field="@(p => p.Id)"></DataGridColumn>
+            <DataGridColumn TItem="WindowListViewModel" SortBy="@(p => p.Description)" Title="Description" Field="@(p => p.Description)"></DataGridColumn>
+            <DataGridColumn TItem="WindowListViewModel" Title="Contract Date" Field="@(p => p.ContractDate)"></DataGridColumn>
+            <DataGridColumn TItem="WindowListViewModel" Title="Contract Price" Field="@(p => p.AgreedContractPrice.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")))"></DataGridColumn>
+        </DataGrid>
+
+
+        @* <SpendSummaryCard AgreedContractPrice="@(AgreedContractPrice())" Balance="@()"></SpendSummaryCard> *@
+    </div>
+}

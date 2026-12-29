@@ -19,6 +19,8 @@
         public Guid? LabourJobId { get; set; }
 
         public double? AgreedCost { get; set; }
+
+        public Guid? ContractId { get; set; }
     }
 
     public class LabourJob

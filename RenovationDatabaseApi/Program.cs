@@ -16,6 +16,7 @@ builder.Services.AddTransient<ISQLQueryHandler, GetRoomSpendSummaryQueryHandler>
 builder.Services.AddTransient<ISQLQueryHandler, GetPaymentSummariesQueryHandler>();
 builder.Services.AddTransient<ISQLQueryHandler, LabourJobExistsQueryHandler>();
 builder.Services.AddTransient<ISQLQueryHandler, GetPaymentHistoryQueryHandler>();
+builder.Services.AddTransient<ISQLQueryHandler, GetContractsQueryHandler>();
 
 builder.Services.AddTransient<ISQLCommandHandler, AddItemCommandHandler>();
 builder.Services.AddTransient<ISQLCommandHandler, ItemPaymentRecordedCommandHandler>();

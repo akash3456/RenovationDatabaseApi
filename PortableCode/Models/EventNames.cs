@@ -33,5 +33,6 @@ namespace PortableCode.Models
         public static string UpdateLabourPaymentRecordedCommandHandler = "UpdateLabourPaymentRecordedCommandHandler";
 
         public static string AddLabourPaymentRecordedCommandHandler = "AddLabourPaymentRecordedCommandHandler";
+        public static string AddContractCommandHandler = "AddContractCommandHandler";
     }
 }

@@ -13,7 +13,7 @@ namespace Renovation.UI.Components.Pages
 {
     public partial class Items : ComponentBase
     {
-        private FilterChangedEventArgs<ItemListViewModel>? selectedFilter = 
+        private readonly FilterChangedEventArgs<ItemListViewModel>? selectedFilter = 
             new FilterChangedEventArgs<ItemListViewModel>();
 
         public List<ItemListViewModel> Source = [];
@@ -234,7 +234,7 @@ namespace Renovation.UI.Components.Pages
                         Method = HttpMethod.Post
                     };
 
-                    var makeRequest = await oclient.SendAsync(RequestMessage, new CancellationToken());
+                    var makeRequest = await oclient.SendAsync(RequestMessage,new CancellationToken());
                     makeRequest.EnsureSuccessStatusCode();
 
                     labourModal = false;

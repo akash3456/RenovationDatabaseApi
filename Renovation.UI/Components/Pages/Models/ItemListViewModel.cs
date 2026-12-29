@@ -68,4 +68,6 @@ namespace Renovation.UI.Components.Pages.Models
     public record LabourJobFullyPaidRequestedEvent(Guid? labourJobId) : INotification;
 
     public record MaterialItemFullyPaidRequestedEvent(Guid itemId) : INotification;
+
+    public record ContractCreatedRequestedEvent(WindowListViewModel ViewModel) : INotification;
 }

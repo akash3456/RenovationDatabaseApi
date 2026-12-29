@@ -8,18 +8,17 @@
         public Guid Id { get; set; }
 
         //date on which money went out of bank account
-        public DateTime paymentDate { get; set; }
+        public string Description { get; set; }
 
-        public decimal AmountPaid { get; set; }        
+        public decimal AgreedContractPrice { get; set; } 
+
+        public DateTime ContractDate { get; set; }       
     }
 
     //common stuff for the viewModel.
     public abstract class BaseWindowViewModel 
     {
         public string LinkWorkSchedule { get; set; }
-
-        public decimal ContractPrice { get; set; }
-
         public decimal PaidSoFar { get; set; }
 
         public double InterestRate { get; set; }

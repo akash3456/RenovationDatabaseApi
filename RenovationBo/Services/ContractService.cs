@@ -35,5 +35,10 @@ namespace RenovationBo.Services
             return () => succeeded;
         }
 
+        public Task<ResultDto> GetContractsAsync(CancellationToken token)
+        {
+            
+            throw new NotImplementedException();
+        }
     }
 }

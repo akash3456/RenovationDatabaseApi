@@ -19,6 +19,12 @@ builder.Services.AddHttpClient<IPaymentService,PaymentService>(c =>
     throw new InvalidOperationException("Database Url is missing"));
 });
 
+builder.Services.AddHttpClient<IContractService, ContractService>(c =>
+{
+    c.BaseAddress = new Uri(builder.Configuration["DatabaseApiUrl"] ??
+    throw new InvalidOperationException("Database Url is missing"));
+});
+
 builder.Services.AddTransient<IItemService,ItemService>();
 builder.Services.AddTransient<IItemEventPublisher, ItemEventPublisher>();
 builder.Services.AddTransient<IContractCreatedEventPublisher, ContractCreatedEventPublisher>();

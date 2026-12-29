@@ -1,4 +1,5 @@
-﻿using Renovation.UI.Components.Pages.Models;
+﻿using Dapr.Client;
+using Renovation.UI.Components.Pages.Models;
 
 namespace Renovation.UI.Services
 {
@@ -8,11 +9,18 @@ namespace Renovation.UI.Services
         private Action<ItemPaymentRequestedEvent>? _itemPaymentRequested;
         private Action<LabourJobFullyPaidRequestedEvent>? _labourPaidRequested;
         private Action<MaterialItemFullyPaidRequestedEvent?>? _materialItemFullyPaidRequested;
+        private Action<ContractCreatedRequestedEvent?>? _contractCreatedRequested;
 
         public event Action<ItemAddedEvent> ItemAdded
         {
             add => _itemAdded += value;
             remove => _itemAdded -= value;
+        }
+
+        public event Action<ContractCreatedRequestedEvent?>? ContractCreated
+        {
+            add => _contractCreatedRequested += value;
+            remove => _contractCreatedRequested -= value;
         }
 
         public event Action<ItemPaymentRequestedEvent> ItemPaymentRequested
@@ -55,6 +63,14 @@ namespace Renovation.UI.Services
             if (handlers is null) return;
             handlers.Invoke(evt);
             _materialItemFullyPaidRequested = null;
+        }
+
+        public void Publish(ContractCreatedRequestedEvent evt) 
+        {        
+            var handlers = _contractCreatedRequested;
+            if (handlers is null) return;
+            handlers.Invoke(evt);
+            _contractCreatedRequested = null;
         }
 
         public void Publish(ItemAddedEvent evt)

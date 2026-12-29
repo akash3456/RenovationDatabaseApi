@@ -93,9 +93,9 @@ else
                 <RoomBadge RoomType="context.roomType"></RoomBadge>
             </Template>
         </DataGridColumn>
-        <DataGridColumn Sortable="true" SortBy="@(p=>p.Description)" TItem="ItemListViewModel" Title="Description" Field="@(p => p.Description)"></DataGridColumn>
+        <DataGridColumn Sortable="true" SortBy="@(p => p.Description)" TItem="ItemListViewModel" Title="Description" Field="@(p => p.Description)"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Total Paid" Field="@(p => p.TotalPaid.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")))"></DataGridColumn>
-        <DataGridColumn Sortable="true" SortBy="@(p=>p.ItemTotal)" TItem="ItemListViewModel" Title="Item Total" Field="@(p => p.ItemTotal.HasValue ? p.ItemTotal.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")) : "-")"></DataGridColumn>
+        <DataGridColumn Sortable="true" SortBy="@(p => p.ItemTotal)" TItem="ItemListViewModel" Title="Item Total" Field="@(p => p.ItemTotal.HasValue ? p.ItemTotal.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")) : "-")"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Agreed Cost" Field="@(p => p.AgreedCost.HasValue ? p.AgreedCost.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")) : "-")"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Payment Type">
             <Template>
@@ -111,7 +111,7 @@ else
                 }
             </Template>
         </DataGridColumn>
-        <DataGridColumn Sortable="true" SortBy="@(p=>p.lastPaymentDate)" TItem="ItemListViewModel" Title="Payment Date"
+        <DataGridColumn Sortable="true" SortBy="@(p => p.lastPaymentDate)" TItem="ItemListViewModel" Title="Payment Date"
                         Field="@(p => (p.lastPaymentDate == DateTime.MinValue || p.lastPaymentDate == null) ? "No payments Yet" : BlazorMarkupHelpers.DisplayAgoMarkup(p.lastPaymentDate.Value.DisplayAgo()))"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Make Payment">
             <Template>
