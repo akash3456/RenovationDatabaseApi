@@ -4,8 +4,6 @@ using PortableCode.Static;
 using RenovationDatabaseApi.Database;
 using RenovationDatabaseApi.Interfaces;
 using RenovationDatabaseApi.Models;
-using System.Collections;
-using System.Linq.Expressions;
 
 namespace RenovationDatabaseApi.Queries
 {
@@ -31,18 +29,17 @@ namespace RenovationDatabaseApi.Queries
                      QueryDate = DateTime.UtcNow,
                      Keys = new Dictionary<string, string>
                      {
-                         { "id", contract.Id.ToString() },
+                         { "id", contract.ContractId.ToString() },
                          { "paymentId", contract.PaymentId.ToString() },
                          { "description", contract.Description },
                          { "contractDate",contract.ContractDate.ToString() },
                          { "agreedContractPrice", contract.AgreedContractPrice.ToString() },
                          { "balancePaid", contract.BalancePaid.ToString() },
-                         { "paymentDate", contract.paymentDate.ToString() },
-                         { "roomId", contract.RoomId.ToString() }
+                         { "paymentDate", contract.paymentDate.ToString() }
                      }
                 };
 
-                dictionary.Add(contract.Id.ToString(), contractSummary);
+                dictionary.Add(contract.ContractId.ToString(), contractSummary);
             }
 
             return new ResultDto { Message = dictionary.Count == 0 ? "No Contracts paid" : $" {dictionary.Count} Contracts Found", 

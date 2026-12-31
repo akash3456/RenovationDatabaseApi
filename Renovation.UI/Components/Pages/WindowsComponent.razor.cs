@@ -56,7 +56,6 @@ namespace Renovation.UI.Components.Pages
                  ContractDate = DateTime.Parse(c.Keys["contractDate"]),
                  paymentDate = DateTime.Parse(c.Keys["paymentDate"]),
                  PaymentId = Guid.Parse(c.Keys["paymentId"]),
-                 RoomType = (RoomType)Enum.Parse(typeof(RoomType), c.Keys["roomId"]),
                  AmountPaid = decimal.Parse(c.Keys["balancePaid"])
             }).ToList();
         }
@@ -136,7 +135,7 @@ namespace Renovation.UI.Components.Pages
             }
             else
             {
-                //its a contract addition.
+                //its a contract addition.do this later.
             }
         }
 

@@ -2,7 +2,7 @@
 {
     public class Contract
     {
-        public Guid Id { get; set; }
+        public Guid ContractId { get; set; }
 
         public required string Description { get; set; }
 

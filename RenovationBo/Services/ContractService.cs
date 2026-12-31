@@ -15,7 +15,7 @@ namespace RenovationBo.Services
             {
                 Keys = new Dictionary<string, string>
                 {
-                    { "id", contract.Id.ToString()  },
+                    { "id", contract.ContractId.ToString()  },
                     { "description", contract.Description },
                     { "agreedContractPrice", contract.AgreedContractPrice.ToString() },
                     { "contractDate", contract.ContractDate.ToString() },

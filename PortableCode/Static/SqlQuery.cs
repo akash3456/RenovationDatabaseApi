@@ -17,7 +17,7 @@ namespace PortableCode.Static
             "VALUES(@Id,@RoomId, @AmountPaid, @PaymentDate, @PaidToWhom, @ItemId, @PaymentType, @LabourJobId, @ContractId)";
 
         public const string ContractsJoin = "" +
-            "select cont.Id as ContractId,payments.ContractId as PaymentId,cont.Description,cont.ContractDate,cont.AgreedContractPrice,payments.AmountPaid,payments.PaymentDate,payments.RoomId from Contracts cont inner join Payments payments on cont.Id = payments.ContractId";
+            "select cont.Id as ContractId,payments.Id as PaymentId,cont.Description,cont.ContractDate,cont.AgreedContractPrice,payments.AmountPaid,payments.PaymentDate from Contracts cont inner join Payments payments on cont.Id = payments.ContractId";
 
         public const string GetPaymentSummaries = "[dbo].[GetPaymentSummaries]";
 
