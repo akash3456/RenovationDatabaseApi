@@ -19,7 +19,7 @@ namespace RenovationDatabaseApi.Commands
 
             var parameters = new DynamicParameters();
             parameters.Add("@Id", Guid.Parse(command.Keys["id"]));
-            parameters.Add("@RoomId", int.Parse(command.Keys["roomId"]));
+            parameters.Add("@RoomId", command.Keys.TryGetValue("roomId",out var roomId) && int.TryParse(command.Keys["roomId"],out var roomResult) ? roomResult : null);
             parameters.Add("@AmountPaid", double.Parse(command.Keys["amountPaid"]));
             parameters.Add("@PaymentDate", DateTime.Parse(command.Keys["paymentDate"]));
             parameters.Add("@PaidToWhom", command.Keys["paidToWhom"]);

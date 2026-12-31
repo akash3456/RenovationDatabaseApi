@@ -16,7 +16,7 @@ namespace RenovationBo.Services
                 Keys = new Dictionary<string, string>
                     {
                         {"id", Guid.NewGuid().ToString() },
-                        {"roomId", request.RoomId.ToString() },
+                        {"roomId", !string.IsNullOrEmpty(request.RoomId.ToString()) ? request.RoomId.ToString() : null },
                         {"amountPaid", request.AmountPaid.ToString() ?? string.Empty },
                         {"paymentDate", request.PaymentDate.ToString() ?? string.Empty },
                         {"paidToWhom", request.PaidToWhom },

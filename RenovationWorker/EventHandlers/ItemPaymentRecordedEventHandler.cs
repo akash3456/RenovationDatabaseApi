@@ -22,7 +22,6 @@ namespace RenovationWorker.EventHandlers
         private readonly List<string> requiredKeys =
         [
             "id",
-            "roomId",
             "amountPaid",
             "paymentDate",
             "paidToWhom",
@@ -32,14 +31,13 @@ namespace RenovationWorker.EventHandlers
         public async Task HandleAsync(EventModel @event, CancellationToken cancellationToken)
         {
             Payment? paymentToBeRecorded = null;
-            await auditEventPublisher.PublishAsync(new EventModel
-            {
-                DateStarted = DateTime.UtcNow,
-                Name = EventNames.AuditEventStarted,
-                Keys = new Dictionary<string, string>(),
-                Id = @event.Id
-            }, EventTopicNames.AuditEventStarted, cancellationToken);
-
+            //await auditEventPublisher.PublishAsync(new EventModel
+            //{
+            //    DateStarted = DateTime.UtcNow,
+            //    Name = EventNames.AuditEventStarted,
+            //    Keys = new Dictionary<string, string>(),
+            //    Id = @event.Id
+            //}, EventTopicNames.AuditEventStarted, cancellationToken);
 
             var invalidKeys = requiredKeys.Where(key => !@event.Keys.TryGetValue(key, out var value));
             try
@@ -84,7 +82,7 @@ namespace RenovationWorker.EventHandlers
                 paymentToBeRecorded = new Payment
                 {
                     Id = Guid.Parse(@event.Keys["id"]),
-                    RoomId = int.Parse(@event.Keys["roomId"]),
+                    RoomId = @event.Keys.TryGetValue("roomId", out var value) && int.TryParse(@event.Keys["roomId"], out var number) ? number : null,
                     AmountPaid = double.Parse(@event.Keys["amountPaid"]),
                     PaymentDate = DateTime.Parse(@event.Keys["paymentDate"]),
                     PaidToWhom = @event.Keys["paidToWhom"],
@@ -92,8 +90,7 @@ namespace RenovationWorker.EventHandlers
                     Description = @event.Keys["description"],
                     ContractId = @event.Keys.ContainsKey("contractId") ? Guid.Parse(@event.Keys["contractId"]) : null,
                     ItemId = @event.Keys.ContainsKey("itemId") ? Guid.Parse(@event.Keys["itemId"]) : null,
-                    LabourJobId = Guid.TryParse(@event.Keys["labourJobId"],
-                    out var labourJobId) ? labourJobId : null
+                    LabourJobId = @event.Keys.ContainsKey("labourJobId") ? Guid.Parse(@event.Keys["labourJobId"]) : null
                 };
 
                 var makeDbRequest = await recordedOperation.ExecuteAsync(paymentToBeRecorded, cancellationToken);

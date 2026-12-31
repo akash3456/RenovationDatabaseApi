@@ -15,7 +15,7 @@ else
 {
     <div>
         <DataGrid TItem="WindowListViewModel" Items="Source">
-            <DataGridColumn TItem="WindowListViewModel" Title="Id" Field="@(p => p.Id)"></DataGridColumn>
+            <DataGridColumn TItem="WindowListViewModel" Title="Id" Field="@(p => p.ContractId)"></DataGridColumn>
             <DataGridColumn TItem="WindowListViewModel" SortBy="@(p => p.Description)" Title="Description" Field="@(p => p.Description)"></DataGridColumn>
             <DataGridColumn TItem="WindowListViewModel" Title="Contract Date" Field="@(p => p.ContractDate)"></DataGridColumn>
             <DataGridColumn TItem="WindowListViewModel" Title="Contract Price" Field="@(p => p.AgreedContractPrice.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")))"></DataGridColumn>

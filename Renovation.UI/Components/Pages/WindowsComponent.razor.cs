@@ -1,9 +1,12 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.Components;
+using Newtonsoft.Json;
 using PortableCode.Models;
 using Renovation.UI.Components.Pages.Models;
 using Renovation.UI.Components.Pages.Models.Enums;
 using Renovation.UI.Services;
+using System.Net.Http;
+using System.Threading.Tasks;
 
 namespace Renovation.UI.Components.Pages
 {
@@ -16,6 +19,8 @@ namespace Renovation.UI.Components.Pages
         public ContractType? SelectedContract;
 
         private string baseUrl = string.Empty;
+
+        private readonly List<ContractModel>? Contracts;
 
         protected override async Task OnInitializedAsync()
         {
@@ -45,7 +50,7 @@ namespace Renovation.UI.Components.Pages
             var readResponse = await CreateResponse.Content.ReadFromJsonAsync<ResultDto>();            
             Source = readResponse.resultSet.Values.Select(c=> new WindowListViewModel
             {
-                 Id = Guid.Parse(c.Keys["id"]),
+                 ContractId = Guid.Parse(c.Keys["id"]),
                  Description = c.Keys["description"],
                  AgreedContractPrice = decimal.Parse(c.Keys["agreedContractPrice"]),
                  ContractDate = DateTime.Parse(c.Keys["contractDate"]),
@@ -62,15 +67,15 @@ namespace Renovation.UI.Components.Pages
 
         [Inject] public required IMediator _eventPublisher { get; set; }
 
-        public List<WindowListViewModel> Source = new List<WindowListViewModel> { 
-        
+        public List<WindowListViewModel> Source = new List<WindowListViewModel> 
+        {         
             new WindowListViewModel
             {
                  AgreedContractPrice = 9987.88M,
                  ContractDate = new DateTime(2024,10,15),
                  Description = "Windows Doors Contract excluding 2 bedrooms.",
-                 InterestRate = 23.8, 
-                 Id = Guid.NewGuid(),                 
+                 InterestRate = 23.8,
+                 ContractId = Guid.NewGuid(),                 
             }
         };
 
@@ -92,12 +97,54 @@ namespace Renovation.UI.Components.Pages
             await InvokeAsync(StateHasChanged);
         }
 
-        private void HandleSubmit()
+        private async Task HandleSubmit()
         {
-            //assign to the correct contract and ID and insert it as a payment.
-            //have the one method to handle both bits of data. 
+            //need to create a dropdown with all the ContractId to ensure the select one gets assigned.
+            if (!string.IsNullOrEmpty(Item.Description) && Item.AmountPaid != Decimal.Zero)
+            {
+                if (SelectedContract != null)
+                {
+                    //pass in the correct contract ID to join up the payment.
+                    switch (SelectedContract) 
+                    {
+                        case ContractType.WindowsAndDoors:
+                            Item.ContractId = Guid.Parse("12baba20-6148-424a-aa80-7fc38fb4bd95");
+                                break;
+                        case ContractType.WindowsOnly:
+                            Item.ContractId = Guid.Parse("27345AFB-2104-45CC-BDD1-B49B77EEEFE0");
+                            break;
+                    }
 
-            
+                    Item.RoomType = null;
+                    Item.PaymentType = PaymentType.Contract.ToString("G");
+                    Item.PaidToWhom = SelectedContract.Value.ToString();
+                }
+
+                var jsonContent = JsonConvert.SerializeObject(Item);
+                
+                var prepareRequest= new HttpRequestMessage();
+                var httpContent = new StringContent(jsonContent, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
+                prepareRequest.RequestUri = new Uri($"{baseUrl}api/renovation/add-payment");
+                prepareRequest.Content = httpContent;
+                prepareRequest.Method = HttpMethod.Post;
+
+                var executeRequest = await oClient.SendAsync(prepareRequest, new CancellationTokenSource().Token);
+                executeRequest.EnsureSuccessStatusCode();
+
+                showPaymentModal = false;
+                StateHasChanged();
+            }
+            else
+            {
+                //its a contract addition.
+            }
+        }
+
+        private List<ContractModel> GetContracts()
+        {
+            //return null for now. 
+            //logic to bring back all contracts load them into memory so i can check against the correct one.
+            return null;
         }
     }
 }

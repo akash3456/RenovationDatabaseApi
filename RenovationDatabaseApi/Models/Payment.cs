@@ -3,7 +3,7 @@
     public class Payment
     {
         public Guid Id { get; set; }
-        public int RoomId { get; set; }
+        public int? RoomId { get; set; }
 
         public Guid? ItemId { get; set; }
         public double AmountPaid { get; set; }

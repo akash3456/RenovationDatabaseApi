@@ -26,7 +26,7 @@ namespace RenovationWorker.Features.Items
                         (null,_,null) => payment.ItemId.Value.ToString(),
                         (null,null,_) => payment.ContractId.Value.ToString(),
                     } },
-                    {"roomId",payment.RoomId.ToString() },
+                    {"roomId",payment.RoomId?.ToString() },
                     {"amountPaid",payment.AmountPaid.ToString() },
                     {"paymentDate", payment.PaymentDate.ToString() },
                     {"paidToWhom", payment.PaidToWhom },

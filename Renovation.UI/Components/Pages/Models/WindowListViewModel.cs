@@ -7,7 +7,7 @@ namespace Renovation.UI.Components.Pages.Models
     {
         //will track the payments for the windows and put at the bottom of page
         [Description("ContractId")]
-        public Guid Id { get; set; }
+        public Guid ContractId { get; set; }
         public Guid PaymentId { get; set; }
         //date on which money went out of bank account
         public string Description { get; set; }
@@ -18,7 +18,7 @@ namespace Renovation.UI.Components.Pages.Models
 
         public decimal AmountPaid { get; set; }
 
-        public RoomType RoomType { get; set; }
+        public RoomType? RoomType { get; set; }
 
         public ContractType ContractType { get; set; }
 
@@ -26,7 +26,7 @@ namespace Renovation.UI.Components.Pages.Models
 
         public string PaidToWhom { get; set; } = "";
 
-        public PaymentType PaymentType { get; set; } = PaymentType.Contract;
+        public string PaymentType { get; set; }
     }
 
     [Description("Common Stuff for Base View Model")]

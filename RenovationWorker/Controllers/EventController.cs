@@ -26,6 +26,7 @@ namespace RenovationWorker.Controllers
         [HttpPost("/events")]
         public async Task<IActionResult> Post([FromBody] EventModel @eventData, CancellationToken cancellationToken)
         {
+            Console.WriteLine(JsonConvert.SerializeObject(eventData));
             var getEventHandler = _eventHandlerFactory.GetEventHandler(@eventData.Name);
             if (getEventHandler == null)
             {
