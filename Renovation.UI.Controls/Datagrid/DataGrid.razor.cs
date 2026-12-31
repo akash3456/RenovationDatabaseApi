@@ -15,6 +15,7 @@ namespace Renovation.UI.Controls.Datagrid
         [Parameter]
         public IEnumerable<TItem> Items { get; set; }
 
+        //making this IQueryable allows us to be powered by expression trees.
         private IQueryable<TItem> SortedItems { get; set; }
 
         internal readonly List<DataGridColumn<TItem>> Columns = [];
@@ -111,7 +112,7 @@ namespace Renovation.UI.Controls.Datagrid
             if (column.SortDescending)
             {
                 column.SortDescending = false;
-                var compileExpr = column.SortBy?.Compile();
+                var compileExpr = column.SortBy?.Compile();                
                 SortedItems = Items.OrderByDescending(compileExpr!).AsQueryable();
             }
             else

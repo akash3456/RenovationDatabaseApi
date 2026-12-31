@@ -13,8 +13,8 @@ namespace PortableCode.Static
             "VALUES(@AuditId, @EventId, @EventName, @DateStarted, @DateUpdated, @Status, @ErrorMessage)";
 
         public const string PaymentInsert =
-            "INSERT INTO Payments(Id,RoomId, AmountPaid, PaymentDate,PaidToWhom,ItemId,PaymentType,LabourJobId)" +
-            "VALUES(@Id,@RoomId, @AmountPaid, @PaymentDate, @PaidToWhom, @ItemId, @PaymentType, @LabourJobId)";
+            "INSERT INTO Payments(Id,RoomId, AmountPaid, PaymentDate,PaidToWhom,ItemId,PaymentType,LabourJobId,ContractId)" +
+            "VALUES(@Id,@RoomId, @AmountPaid, @PaymentDate, @PaidToWhom, @ItemId, @PaymentType, @LabourJobId, @ContractId)";
 
         public const string ContractsJoin = "" +
             "select cont.Id as ContractId,payments.ContractId as PaymentId,cont.Description,cont.ContractDate,cont.AgreedContractPrice,payments.AmountPaid,payments.PaymentDate,payments.RoomId from Contracts cont inner join Payments payments on cont.Id = payments.ContractId";

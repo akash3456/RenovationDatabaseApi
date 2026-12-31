@@ -90,6 +90,7 @@ namespace RenovationWorker.EventHandlers
                     PaidToWhom = @event.Keys["paidToWhom"],
                     PaymentType = @event.Keys["paymentType"],
                     Description = @event.Keys["description"],
+                    ContractId = @event.Keys.ContainsKey("contractId") ? Guid.Parse(@event.Keys["contractId"]) : null,
                     ItemId = @event.Keys.ContainsKey("itemId") ? Guid.Parse(@event.Keys["itemId"]) : null,
                     LabourJobId = Guid.TryParse(@event.Keys["labourJobId"],
                     out var labourJobId) ? labourJobId : null

@@ -6,7 +6,7 @@ using RenovationDatabaseApi.Models;
 namespace RenovationBo.Services
 {
     public class PaymentService(
-        IPaymentItemRecordedEventPublisher eventPublisher, 
+        IPaymentItemRecordedEventPublisher eventPublisher,
         HttpClient oClient) : IPaymentService
     {
         public async Task<bool> AddPaymentInfo(Payment request, CancellationToken cancellationToken)
@@ -22,11 +22,24 @@ namespace RenovationBo.Services
                         {"paidToWhom", request.PaidToWhom },
                         {"description", request.Description },
                         {"paymentType", request.PaymentType},
-                        { request.ItemId == null ? "labourJobId" : "itemId", request.ItemId.HasValue ? request.ItemId.Value.ToString() : request.LabourJobId.Value.ToString() }
+                    { (request.ItemId,request.LabourJobId,request.ContractId) switch
+                        {
+                            (_,null,null) => "itemId",
+                            (null,_,null) => "labourJobId",
+                            (null,null,_) => "contractId"
+                        },
+                        (request.ItemId,request.LabourJobId,request.ContractId) switch
+                        {
+                            (_,null,null) => request.ItemId.Value.ToString(),
+                            (null,_,null) => request.LabourJobId.Value.ToString(),
+                            (null,null,_) => request.ContractId.Value.ToString(),
+                        }}
+                        //request.ItemId.HasValue ? request.ItemId.Value.ToString() : 
+                        //request.LabourJobId.Value.ToString() }
                     }
             };
 
-            if(createEventModel.Keys.TryGetValue("labourJobId", out var labourJobId))
+            if (createEventModel.Keys.TryGetValue("labourJobId", out var labourJobId))
             {
                 if (request.AgreedCost.HasValue)
                 {

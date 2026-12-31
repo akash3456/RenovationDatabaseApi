@@ -11,7 +11,9 @@ namespace Renovation.UI.Components.Pages
     {
         public WindowListViewModel Item { get; set; } = new();
 
-        public ContractType SelectedContract;
+        public ContractModel Contract { get; set; } = new();
+
+        public ContractType? SelectedContract;
 
         private string baseUrl = string.Empty;
 
@@ -68,8 +70,7 @@ namespace Renovation.UI.Components.Pages
                  ContractDate = new DateTime(2024,10,15),
                  Description = "Windows Doors Contract excluding 2 bedrooms.",
                  InterestRate = 23.8, 
-                 Id = Guid.NewGuid(),
-                 
+                 Id = Guid.NewGuid(),                 
             }
         };
 
@@ -92,8 +93,11 @@ namespace Renovation.UI.Components.Pages
         }
 
         private void HandleSubmit()
-        {            
+        {
             //assign to the correct contract and ID and insert it as a payment.
+            //have the one method to handle both bits of data. 
+
+            
         }
     }
 }

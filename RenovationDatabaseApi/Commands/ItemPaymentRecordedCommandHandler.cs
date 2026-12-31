@@ -24,6 +24,7 @@ namespace RenovationDatabaseApi.Commands
             parameters.Add("@PaymentDate", DateTime.Parse(command.Keys["paymentDate"]));
             parameters.Add("@PaidToWhom", command.Keys["paidToWhom"]);
             parameters.Add("@PaymentType", command.Keys["paymentType"]);
+            parameters.Add("@ContractId", command.Keys.TryGetValue("contractId", out var contractId) ? Guid.Parse(contractId) : null);
             parameters.Add("@ItemId", command.Keys.TryGetValue("itemId", out string? value) ? Guid.Parse(value) : null);
             parameters.Add("@LabourJobId", command.Keys.TryGetValue("labourJobId", out string? labourJobId) ? Guid.Parse(labourJobId) : null);
             var result = await connection.ExecuteAsync(SqlQuery.PaymentInsert,parameters);

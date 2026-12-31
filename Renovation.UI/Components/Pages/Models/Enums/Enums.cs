@@ -56,6 +56,8 @@ namespace Renovation.UI.Components.Pages.Models.Enums
         [Description("Material")]
         Material,
         [Description("Labour")]
-        Labour
+        Labour,
+        [Description("Contract")]
+        Contract
     }
 }

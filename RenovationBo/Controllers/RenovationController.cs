@@ -45,7 +45,7 @@ namespace RenovationBo.Controllers
         }
 
         [HttpPost("add-payment")]
-        public async Task<IActionResult> AddPaymentAsync([FromBody] RenovationDatabaseApi.Models.Payment request, CancellationToken cancellationToken)
+        public async Task<IActionResult> AddPaymentAsync([FromBody] Payment request, CancellationToken cancellationToken)
         {
             if (request == null)
                 return BadRequest("Payment cannot be null");

@@ -34,9 +34,6 @@ namespace Renovation.UI.Components.Helpers
             {
                 formattedString = $"{getDifference} hours ago";
             }
-
-
-
             return formattedString;
         }
     }

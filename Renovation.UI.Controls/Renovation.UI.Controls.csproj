@@ -15,4 +15,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="9.0.20" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Datagrid\Extensions\" />
+  </ItemGroup>
+
 </Project>

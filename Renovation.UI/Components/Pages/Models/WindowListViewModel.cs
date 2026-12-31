@@ -1,11 +1,12 @@
 ﻿using Renovation.UI.Components.Pages.Models.Enums;
+using System.ComponentModel;
 
 namespace Renovation.UI.Components.Pages.Models
 {
     public class WindowListViewModel : BaseWindowViewModel
     {
         //will track the payments for the windows and put at the bottom of page
-        
+        [Description("ContractId")]
         public Guid Id { get; set; }
         public Guid PaymentId { get; set; }
         //date on which money went out of bank account
@@ -21,15 +22,14 @@ namespace Renovation.UI.Components.Pages.Models
 
         public ContractType ContractType { get; set; }
 
-        public DateTime paymentDate { get; set; } = DateTime.Now;
+        public DateTime? paymentDate { get; set; } = DateTime.Now;
 
-        public void HandleSubmit()
-        {
+        public string PaidToWhom { get; set; } = "";
 
-        }
+        public PaymentType PaymentType { get; set; } = PaymentType.Contract;
     }
 
-    //common stuff for the viewModel.
+    [Description("Common Stuff for Base View Model")]
     public abstract class BaseWindowViewModel 
     {
         public string LinkWorkSchedule { get; set; }
