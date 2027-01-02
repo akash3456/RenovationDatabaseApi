@@ -1,9 +1,6 @@
 using Renovation.UI.Components;
-using Renovation.UI.Components.Pages.Models;
-using Renovation.UI.Components.Pages.Specifications;
-using Renovation.UI.Components.Pages.Specifications.Interfaces;
+using Renovation.UI.Handlers.Exception;
 using Renovation.UI.Services;
-using RenovationDatabaseApi.Database;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,7 +12,7 @@ builder.Services.AddHttpClient();
 builder.Services.AddMediatR(c =>
     c.RegisterServicesFromAssemblies(typeof(RenovationEventService).Assembly));
 builder.Services.AddScoped<RenovationEventService>();
-
+builder.Services.AddExceptionHandler<RenovationExceptionHandler>();
 builder.Services.AddDaprClient();
 
 var app = builder.Build();

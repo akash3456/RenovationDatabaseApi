@@ -17,7 +17,7 @@ namespace PortableCode.Static
             "VALUES(@Id,@RoomId, @AmountPaid, @PaymentDate, @PaidToWhom, @ItemId, @PaymentType, @LabourJobId, @ContractId)";
 
         public const string ContractsJoin = "" +
-            "select cont.Id as ContractId,payments.Id as PaymentId,cont.Description,cont.ContractDate,cont.AgreedContractPrice,payments.AmountPaid,payments.PaymentDate from Contracts cont inner join Payments payments on cont.Id = payments.ContractId";
+            "select cont.Id as ContractId,cont.Description,cont.ContractDate,cont.AgreedContractPrice from Contracts cont";
 
         public const string GetPaymentSummaries = "[dbo].[GetPaymentSummaries]";
 
@@ -28,10 +28,12 @@ namespace PortableCode.Static
         public const string AddLabourJob = "INSERT INTO LabourJobs(Id,Description,RoomId, FullyPaid, CreatedAt, AgreedCost)" +
             "VALUES(@Id, @Description,@RoomId, @FullyPaid,@CreatedAt, @AgreedCost)";
 
-        public const string ReadLabourJob = "select CAST(CASE WHEN EXISTS(select 1 from LabourJobs t where t.Id = @LabourJobId) THEN 1 ELSE 0 END as BIT)\r\n";
+        public const string ReadLabourJob = "select CAST(CASE WHEN EXISTS(select 1 from LabourJobs t where t.Id = @LabourJobId) THEN 1 ELSE 0 END as BIT)";
 
         public const string RoomSpendingSelect = "select COALESCE((select sum(i.price * i.quantity) FROM DBO.Items" +
                 " as I where i.RoomType = @roomId\r\n),0) as ItemTotal,\r\n" +
                 "COALESCE((SELECT sum(p.AmountPaid) from dbo.Payments as p where p.RoomId = @roomId),0) as PaidTotal";
+
+        public const string AddContract = "INSERT INTO Contracts(Id,Description,AgreedContractPrice,ContractDate)VALUES(@Id,@Description,@AgreedContractPrice,@ContractDate);";
     }
 }

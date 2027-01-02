@@ -4,7 +4,7 @@ namespace Renovation.UI.Components.Pages.Models
 {
     public class ContractModel
     {
-        public Guid Id { get; set; } = Guid.NewGuid();
+        public Guid ContractId { get; set; } = Guid.NewGuid();
 
         public string Description { get; set; }
 

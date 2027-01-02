@@ -87,7 +87,7 @@ else
     <DataGrid TItem="ItemListViewModel" EventArgs="selectedFilter" Items="Source" RowClicked="ShowPaymentHistory" IsRowClickable="@(item => !string.IsNullOrEmpty(item.LabourJobId))"
               RowClass="@(item=>item.IsFullyPaid ? "fully-paid" : "not fully paid")">
         <ToolbarComponent OnFilterChanged="FilterChanged" />
-        <DataGridColumn TItem="ItemListViewModel" Title="Item Id/Labour Item Id" Field="@(p => p.ItemId == null ? p.LabourJobId : p.ItemId)"></DataGridColumn>
+        <DataGridColumn TItem="ItemListViewModel" Title="Item Id/Labour Item Id/Contract Id" Field="@(p => p.ItemId == null ? (p.LabourJobId == null && p.ItemId == null ? p.ContractId : p.LabourJobId) : p.ItemId)"></DataGridColumn>
         <DataGridColumn TItem="ItemListViewModel" Title="Room Type">
             <Template Context="context">
                 <RoomBadge RoomType="context.roomType"></RoomBadge>
@@ -104,9 +104,15 @@ else
                     {
                         <span class="badge rounded-pill text-bg-success">@context.PaymentType</span>
                     }
-                    else
+
+                    if (context.PaymentType == PaymentType.Labour)
                     {
                         <span class="badge text-bg-primary">@context.PaymentType</span>
+                    }
+
+                    if(context.PaymentType == PaymentType.Contract)
+                    {
+                        <span class="badge text-bg-info">@context.PaymentType</span>
                     }
                 }
             </Template>
@@ -227,8 +233,7 @@ else
                                                                                                      <div class="mb-3">
                                                                                                          <div class="small text-secondary">Amount to pay</div>
                                                                                                          <div class="fs-4 fw-bold">
-                    @(
-                                        SelectedListViewModel?.AmountToPay.HasValue == true
+                    @(SelectedListViewModel?.AmountToPay.HasValue == true
                                         ? SelectedListViewModel.AmountToPay.Value.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB"))
                                         : "-")
                 </div>

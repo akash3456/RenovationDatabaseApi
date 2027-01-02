@@ -5,6 +5,8 @@ using RenovationDatabaseApi.Database;
 using RenovationDatabaseApi.Interfaces;
 using RenovationDatabaseApi.Models;
 using System.Data;
+using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace RenovationDatabaseApi.Queries
 {
@@ -33,7 +35,13 @@ namespace RenovationDatabaseApi.Queries
                 var executeQuery = await connection.QueryAsync<PaymentSummary>(PortableCode.Static.SqlQuery.GetPaymentSummaries, new { RoomId }, commandType: CommandType.StoredProcedure);
                 foreach (var paymentSummary in executeQuery)
                 {
-                    var key = paymentSummary.ItemId ?? paymentSummary.LabourJobId ?? throw new ArgumentException("Both ItemId and LabourJobId cannot be null.");
+                    var key = (paymentSummary.ItemId, paymentSummary.LabourJobId, paymentSummary.ContractId) switch
+                    {
+                        (_, null, null) => paymentSummary.ItemId.ToString(),
+                        (null, _, null) => paymentSummary.LabourJobId.ToString(),
+                        (null, null, _) => paymentSummary.ContractId.ToString(),
+                        _ => throw new NotImplementedException()
+                    };
 
                     var paymentSummaryQueryModel = new QueryModel
                     {
@@ -48,8 +56,18 @@ namespace RenovationDatabaseApi.Queries
                          { "totalPaid", paymentSummary.TotalPaid.ToString() },
                          { "lastPaymentDate", paymentSummary.LastPaymentDate.ToString() },
                          { "fullyPaid", paymentSummary.FullyPaid?.ToString() ?? string.Empty },
-                         { paymentSummary.ItemId is null ? "labourJobId" : "itemId",
-                          key.ToString()}
+                         { (paymentSummary.ItemId,paymentSummary.LabourJobId,paymentSummary.ContractId) switch
+                        {
+                            (_,null,null) => "itemId",
+                            (null,_,null) => "labourJobId",
+                            (null,null,_) => "contractId"
+                        },
+                        (paymentSummary.ItemId,paymentSummary.LabourJobId,paymentSummary.ContractId) switch
+                        {
+                            (_,null,null) => paymentSummary.ItemId.Value.ToString(),
+                            (null,_,null) => paymentSummary.LabourJobId.Value.ToString(),
+                            (null,null,_) => paymentSummary.ContractId.Value.ToString(),
+                            _ => throw new NotImplementedException(), }}
                     }
                     };
 
@@ -58,11 +76,16 @@ namespace RenovationDatabaseApi.Queries
                         paymentSummaryQueryModel.Keys.Add("agreedCost", paymentSummary.AgreedCost.Value.ToString());
                     }
 
+                    if (key == null)
+                    {
+                        throw new InvalidOperationException("Key cannot be null");
+                    }
                     dictionaryCollection.Add(key.ToString(), paymentSummaryQueryModel);
                 }
             }
             catch (Exception ex)
             {
+                Console.WriteLine(ex.Message);
                 return new ResultDto
                 {
                     IsSuccess = false,

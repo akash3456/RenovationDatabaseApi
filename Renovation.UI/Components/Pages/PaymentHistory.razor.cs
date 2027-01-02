@@ -1,5 +1,6 @@
 ﻿using Microsoft.AspNetCore.Components;
 using PortableCode.Models;
+using Renovation.UI.Components.Pages.Models;
 using Renovation.UI.Components.Pages.Models.Enums;
 
 namespace Renovation.UI.Components.Pages
@@ -8,6 +9,9 @@ namespace Renovation.UI.Components.Pages
     {
         [Parameter]
         public string LabourJobId { get; set; }
+
+        [Parameter]
+        public Func<string> LabourId { get; set; }
 
         [Inject] public HttpClient oClient { get; set; }
 

@@ -20,9 +20,6 @@ else
             <DataGridColumn TItem="WindowListViewModel" Title="Contract Date" Field="@(p => p.ContractDate)"></DataGridColumn>
             <DataGridColumn TItem="WindowListViewModel" Title="Contract Price" Field="@(p => p.AgreedContractPrice.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-GB")))"></DataGridColumn>
         </DataGrid>
-
-
-        @* <SpendSummaryCard AgreedContractPrice="@(AgreedContractPrice())" Balance="@()"></SpendSummaryCard> *@
     </div>
 }
 
@@ -81,9 +78,8 @@ else
         </fieldset>
     </EditForm>
 </Modal>
-
 <Modal Size="ModalSize.Default" @bind-Visible="showAddContract">
-    <EditForm FormName="addContract" Model="Contract" OnSubmit="HandleSubmit">
+    <EditForm FormName="addContract" Model="Contract" OnValidSubmit="HandleSubmit">
         <fieldset class="border p-3">
             <legend class="float-none w-auto px-2">Register Contract</legend>
             <DataAnnotationsValidator />

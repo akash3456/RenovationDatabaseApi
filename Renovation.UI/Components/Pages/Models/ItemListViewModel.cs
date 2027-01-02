@@ -40,6 +40,8 @@ namespace Renovation.UI.Components.Pages.Models
 
         public string? LabourJobId { get; set; }
 
+        public string? ContractId { get; set; }
+
         public bool IsFullyPaid
         {
             get

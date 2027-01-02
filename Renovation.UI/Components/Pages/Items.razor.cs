@@ -5,7 +5,6 @@ using PortableCode.Models;
 using Renovation.UI.Components.Pages.Models;
 using Renovation.UI.Components.Pages.Models.Enums;
 using Renovation.UI.Components.Pages.Specifications;
-using Renovation.UI.Components.Pages.Specifications.Interfaces;
 using Renovation.UI.Controls.Datagrid.EventArgs;
 using System.Net.Http.Headers;
 
@@ -23,6 +22,8 @@ namespace Renovation.UI.Components.Pages
         public PaymentFormModel PaymentFormModel = new();
         [Inject] public HttpClient oclient { get; set; }
         [Inject] public IConfiguration _config { get; set; }
+
+        [Inject] public ILogger<Items> _logger { get; set; }    
         [Inject] public required IMediator _eventPublisher { get; set; }        
 
         public RoomType? selectedRoom;
@@ -45,30 +46,38 @@ namespace Renovation.UI.Components.Pages
 
         private async Task LoadSource()
         {
-            var performRequest = await oclient.GetAsync(new Uri($"{baseUrl}api/renovation/payment-summary"), new CancellationToken());
-            performRequest.EnsureSuccessStatusCode();
-            var readContent = await performRequest.Content.ReadFromJsonAsync<ResultDto>();
-
-            if (readContent?.resultSet != null)
+            try
             {
-                Source =
-                    [.. readContent.resultSet.Values.Select(q => new ItemListViewModel
+                var performRequest = await oclient.GetAsync(new Uri($"{baseUrl}api/renovation/payment-summary"), new CancellationToken());
+                performRequest.EnsureSuccessStatusCode();
+                var readContent = await performRequest.Content.ReadFromJsonAsync<ResultDto>();
+
+                if (readContent?.resultSet != null)
+                {
+                    Source =
+                        [.. readContent.resultSet.Values.Select(q => new ItemListViewModel
                     {
                         Description = q.Keys["description"],
                         ItemId = q.Keys.TryGetValue("itemId", out var itemResult) ? itemResult : null,
                         LabourJobId = q.Keys.TryGetValue("labourJobId", out var result) ? result : null,
+                        ContractId = q.Keys.TryGetValue("contractId", out var contractResult) ? contractResult : null,
                         ItemTotal = double.Parse(q.Keys["itemTotal"]),
                         AgreedCost = q.Keys.TryGetValue("agreedCost",out var agCost) && double.TryParse(agCost, out var parsedAgreedCost) ? parsedAgreedCost : null,
                         lastPaymentDate = DateTime.Parse(q.Keys["lastPaymentDate"]) == DateTime.MinValue ? null : DateTime.Parse(q.Keys["lastPaymentDate"]),
-                        PaymentType = itemResult == null ? PaymentType.Labour : PaymentType.Material,
+                        PaymentType = itemResult == null ? (contractResult == null ? PaymentType.Labour : PaymentType.Contract) : PaymentType.Material,
                         roomType = Enum.Parse<RoomType>(q.Keys["roomType"]),
                         TotalPaid = double.Parse(q.Keys["totalPaid"]),
                         MarkAsFullyPaid = q.Keys.TryGetValue("fullyPaid", out var value) && bool.TryParse(value, out bool fullyPaid) ? (fullyPaid ? PaidStatus.Paid : PaidStatus.Unpaid):PaidStatus.All
                     })];
+                }
+                else
+                {
+                    Source = [];
+                }
             }
-            else
+            catch (Exception oException)
             {
-                Source = [];
+                _logger.LogError(oException, "Error occurred while loading source data.");
             }
         }
 

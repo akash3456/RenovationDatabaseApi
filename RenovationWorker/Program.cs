@@ -15,6 +15,7 @@ builder.Services.AddTransient<IEventHandlerFactory, EventHandlerFactory>();
 builder.Services.AddTransient<IEventHandler, AddItemEventHandler>();
 builder.Services.AddTransient<IEventHandler, LabourJobFullyPaidEventHandler>();
 builder.Services.AddTransient<IEventHandler, ItemPaymentRecordedEventHandler>();
+builder.Services.AddTransient<IEventHandler, ContractCreatedEventHandler>();
 
 builder.Services.AddTransient<IAuditEventPublisher, AuditEventPublisher>();
 

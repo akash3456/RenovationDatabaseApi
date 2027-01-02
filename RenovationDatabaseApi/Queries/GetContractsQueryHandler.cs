@@ -30,12 +30,9 @@ namespace RenovationDatabaseApi.Queries
                      Keys = new Dictionary<string, string>
                      {
                          { "id", contract.ContractId.ToString() },
-                         { "paymentId", contract.PaymentId.ToString() },
                          { "description", contract.Description },
                          { "contractDate",contract.ContractDate.ToString() },
-                         { "agreedContractPrice", contract.AgreedContractPrice.ToString() },
-                         { "balancePaid", contract.BalancePaid.ToString() },
-                         { "paymentDate", contract.paymentDate.ToString() }
+                         { "agreedContractPrice", contract.AgreedContractPrice.ToString() }                         
                      }
                 };
 

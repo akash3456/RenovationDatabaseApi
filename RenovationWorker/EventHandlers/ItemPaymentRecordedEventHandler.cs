@@ -31,13 +31,13 @@ namespace RenovationWorker.EventHandlers
         public async Task HandleAsync(EventModel @event, CancellationToken cancellationToken)
         {
             Payment? paymentToBeRecorded = null;
-            //await auditEventPublisher.PublishAsync(new EventModel
-            //{
-            //    DateStarted = DateTime.UtcNow,
-            //    Name = EventNames.AuditEventStarted,
-            //    Keys = new Dictionary<string, string>(),
-            //    Id = @event.Id
-            //}, EventTopicNames.AuditEventStarted, cancellationToken);
+            await auditEventPublisher.PublishAsync(new EventModel
+            {
+                DateStarted = DateTime.UtcNow,
+                Name = EventNames.AuditEventStarted,
+                Keys = new Dictionary<string, string>(),
+                Id = @event.Id
+            }, EventTopicNames.AuditEventStarted, cancellationToken);
 
             var invalidKeys = requiredKeys.Where(key => !@event.Keys.TryGetValue(key, out var value));
             try

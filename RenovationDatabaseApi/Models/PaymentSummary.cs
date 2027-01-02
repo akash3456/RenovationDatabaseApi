@@ -21,5 +21,7 @@
         public bool? FullyPaid { get; set; }
 
         public double? AgreedCost { get; set; }
+
+        public Guid? ContractId { get; set; }
     }
 }

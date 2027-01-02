@@ -24,6 +24,7 @@ builder.Services.AddTransient<ISQLCommandHandler, AddLabourPaymentRecordedComman
 builder.Services.AddTransient<ISQLCommandHandler, AddAuditEventCommandHandler>();
 builder.Services.AddTransient<ISQLCommandHandler,AddSupplierCommandHandler>();
 builder.Services.AddTransient<ISQLCommandHandler, UpdateLabourPaymentRecordedCommandHandler>();
+builder.Services.AddTransient<ISQLCommandHandler, AddContractCommandHandler>();
 
 builder.Services.AddSingleton<RenovationDbContext>();
 

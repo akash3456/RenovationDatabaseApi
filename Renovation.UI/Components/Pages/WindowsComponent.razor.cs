@@ -5,8 +5,6 @@ using PortableCode.Models;
 using Renovation.UI.Components.Pages.Models;
 using Renovation.UI.Components.Pages.Models.Enums;
 using Renovation.UI.Services;
-using System.Net.Http;
-using System.Threading.Tasks;
 
 namespace Renovation.UI.Components.Pages
 {
@@ -47,16 +45,13 @@ namespace Renovation.UI.Components.Pages
         {
             var CreateResponse = await oClient.GetAsync("api/renovation/get-contract-summaries");
             CreateResponse.EnsureSuccessStatusCode();
-            var readResponse = await CreateResponse.Content.ReadFromJsonAsync<ResultDto>();            
+            var readResponse = await CreateResponse.Content.ReadFromJsonAsync<ResultDto>() ?? throw new NullReferenceException();            
             Source = readResponse.resultSet.Values.Select(c=> new WindowListViewModel
             {
                  ContractId = Guid.Parse(c.Keys["id"]),
                  Description = c.Keys["description"],
                  AgreedContractPrice = decimal.Parse(c.Keys["agreedContractPrice"]),
-                 ContractDate = DateTime.Parse(c.Keys["contractDate"]),
-                 paymentDate = DateTime.Parse(c.Keys["paymentDate"]),
-                 PaymentId = Guid.Parse(c.Keys["paymentId"]),
-                 AmountPaid = decimal.Parse(c.Keys["balancePaid"])
+                 ContractDate = DateTime.Parse(c.Keys["contractDate"])
             }).ToList();
         }
 
@@ -104,11 +99,11 @@ namespace Renovation.UI.Components.Pages
                 if (SelectedContract != null)
                 {
                     //pass in the correct contract ID to join up the payment.
-                    switch (SelectedContract) 
+                    switch (SelectedContract)
                     {
                         case ContractType.WindowsAndDoors:
                             Item.ContractId = Guid.Parse("12baba20-6148-424a-aa80-7fc38fb4bd95");
-                                break;
+                            break;
                         case ContractType.WindowsOnly:
                             Item.ContractId = Guid.Parse("27345AFB-2104-45CC-BDD1-B49B77EEEFE0");
                             break;
@@ -120,8 +115,8 @@ namespace Renovation.UI.Components.Pages
                 }
 
                 var jsonContent = JsonConvert.SerializeObject(Item);
-                
-                var prepareRequest= new HttpRequestMessage();
+
+                var prepareRequest = new HttpRequestMessage();
                 var httpContent = new StringContent(jsonContent, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
                 prepareRequest.RequestUri = new Uri($"{baseUrl}api/renovation/add-payment");
                 prepareRequest.Content = httpContent;
@@ -136,6 +131,18 @@ namespace Renovation.UI.Components.Pages
             else
             {
                 //its a contract addition.do this later.
+                if (Contract.ContractDate != null && Contract.AgreedContractPrice != Decimal.Zero
+                   && Contract.Description != string.Empty)
+                {
+                    //need to test now.
+                    var serializeContract = JsonConvert.SerializeObject(Contract);
+                    var content = new StringContent(serializeContract, new System.Net.Http.Headers.MediaTypeHeaderValue("application/json"));
+                    var response = await oClient.PostAsync($"{baseUrl}api/renovation/add-contract", content);
+                    response.EnsureSuccessStatusCode();
+                    
+                    showAddContract = false;
+                    StateHasChanged();
+                }
             }
         }
 

@@ -48,7 +48,8 @@ namespace Renovation.UI.Components.Pages.Models.Enums
     public enum ContractType
     {
         WindowsAndDoors = 1,
-        WindowsOnly = 2
+        WindowsOnly = 2,
+        HomeAppliance = 3
     }
 
     public enum PaymentType
